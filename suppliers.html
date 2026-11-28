@@ -493,6 +493,94 @@
   </div>
 </div>
 
+<!-- Modal: Edit Purchase Invoice -->
+<div class="modal-overlay" id="editPurchaseModal">
+  <div class="modal-content" style="max-width:720px; width:95%; max-height:90vh; overflow-y:auto;">
+    <div class="modal-head">
+      <div class="modal-title">Edit Purchase Invoice <span id="editPurInvoiceNoBadge" class="doc-ref-badge" style="margin-left:6px;"></span></div>
+      <button class="btn-modal-close" onclick="closeEditPurchaseModal()">&times;</button>
+    </div>
+
+    <div class="field-grid-2">
+      <div class="field">
+        <label>Supplier *</label>
+        <select id="editPurSupplierSelect"></select>
+      </div>
+      <div class="field">
+        <label>Invoice Date *</label>
+        <input type="date" id="editPurDate">
+      </div>
+    </div>
+
+    <div style="margin:12px 0 6px; display:flex; justify-content:space-between; align-items:center;">
+      <label style="font-weight:700; font-size:12px; color:#0c4a6e;">Stock Articles &amp; Quantities</label>
+      <button type="button" class="btn-action-sm primary" onclick="addEditPurItemRow()" style="background:#0369a1; color:#fff;">+ Add Article</button>
+    </div>
+
+    <div style="overflow-x:auto; border:1px solid var(--border); border-radius:8px; margin-bottom:12px;">
+      <table class="items-table" style="width:100%; border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="width:32px;">#</th>
+            <th>Article Description</th>
+            <th style="width:85px;">Qty</th>
+            <th style="width:105px;">Rate</th>
+            <th style="width:110px; text-align:right;">Total</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="editPurItemsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="field-grid-2">
+      <div class="field">
+        <label>Freight / Transport</label>
+        <input type="number" id="editPurTransport" value="0" min="0" oninput="calculateEditPurTotals()">
+      </div>
+      <div class="field">
+        <label>Loading / Unloading</label>
+        <input type="number" id="editPurLoading" value="0" min="0" oninput="calculateEditPurTotals()">
+      </div>
+      <div class="field">
+        <label>Tax</label>
+        <input type="number" id="editPurTax" value="0" min="0" oninput="calculateEditPurTotals()">
+      </div>
+      <div class="field">
+        <label>Discount</label>
+        <input type="number" id="editPurDiscount" value="0" min="0" oninput="calculateEditPurTotals()">
+      </div>
+    </div>
+
+    <div style="margin:8px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <label style="font-size:11.5px; font-weight:600; color:var(--muted);">Custom Charges (Optional)</label>
+        <button type="button" class="btn-action-sm" onclick="addEditPurCustomChargeRow()">+ Add Charge</button>
+      </div>
+      <div id="editPurCustomChargesList"></div>
+    </div>
+
+    <div class="field">
+      <label>Notes / Remarks</label>
+      <input type="text" id="editPurNotes" placeholder="Optional notes...">
+    </div>
+
+    <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+      <div style="font-size:12px; color:#0c4a6e;">
+        Subtotal: <b id="editPurSubtotalDisplay">0.00</b>
+      </div>
+      <div style="font-size:15px; font-weight:800; color:#0369a1;">
+        Grand Total: <span id="editPurGrandTotalDisplay">0.00</span>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button class="btn-cancel" onclick="closeEditPurchaseModal()">Cancel</button>
+      <button class="btn-save" style="background:#0369a1;" onclick="saveEditedPurchaseInvoice()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bottom Navigation Bar -->
 <div id="appDoubleNav" class="double-nav-container"></div>
 <div class="toast" id="toast"></div>
@@ -1534,6 +1622,9 @@ function renderInvoicesList() {
             <button class="btn-action-sm primary" style="background:#0369a1; color:#fff;" onclick="reprintPurchaseInvoice('${tx.id}')">
               🖨 View / Reprint Full Invoice (PDF)
             </button>
+            <button class="btn-action-sm" style="background:#f59e0b; color:#fff; border-color:#d97706;" onclick="openEditPurchaseModal('${tx.id}')">
+              ✏️ Edit Invoice
+            </button>
             <button class="btn-action-sm" onclick="openSupplierLedger('${s.id}')">
               📑 View in Ledger
             </button>
@@ -1592,6 +1683,181 @@ function reprintPurchaseInvoice(txId) {
   const s = suppliers.find(x => x.id == tx.supplier_id) || {};
   const htmlDoc = buildPurchaseInvoice(s, tx, []);
   previewDocument(htmlDoc, `Purchase Invoice - ${tx.invoice_no}`);
+}
+
+let editingPurchaseTxId = null;
+
+function openEditPurchaseModal(txId) {
+  const tx = supplierTransactions.find(t => t.id == txId);
+  if (!tx) {
+    showToast('Invoice not found', true);
+    return;
+  }
+  editingPurchaseTxId = tx.id;
+  document.getElementById('editPurInvoiceNoBadge').textContent = tx.invoice_no || '';
+
+  const sel = document.getElementById('editPurSupplierSelect');
+  sel.innerHTML = suppliers.map(s => `<option value="${s.id}" ${s.id == tx.supplier_id ? 'selected' : ''}>${escapeHtml(s.name)}${s.company ? ' (' + escapeHtml(s.company) + ')' : ''}</option>`).join('');
+
+  document.getElementById('editPurDate').value = tx.date || new Date().toISOString().slice(0, 10);
+  document.getElementById('editPurTransport').value = parseFloat(tx.transport) || 0;
+  document.getElementById('editPurLoading').value = parseFloat(tx.loading) || 0;
+  document.getElementById('editPurTax').value = parseFloat(tx.tax) || 0;
+  document.getElementById('editPurDiscount').value = parseFloat(tx.discount) || 0;
+  document.getElementById('editPurNotes').value = tx.notes || '';
+
+  const tbody = document.getElementById('editPurItemsBody');
+  tbody.innerHTML = '';
+  const items = Array.isArray(tx.items) ? tx.items : [];
+  if (items.length) {
+    items.forEach(it => addEditPurItemRow(it.desc || '', it.qty || 0, it.rate || 0));
+  } else {
+    addEditPurItemRow();
+  }
+
+  const ccList = document.getElementById('editPurCustomChargesList');
+  ccList.innerHTML = '';
+  const charges = Array.isArray(tx.custom_charges) ? tx.custom_charges : [];
+  charges.forEach(c => addEditPurCustomChargeRow(c.label || '', c.amount || 0));
+
+  calculateEditPurTotals();
+  document.getElementById('editPurchaseModal').classList.add('open');
+}
+
+function closeEditPurchaseModal() {
+  document.getElementById('editPurchaseModal').classList.remove('open');
+  editingPurchaseTxId = null;
+}
+
+function addEditPurItemRow(desc = '', qty = '', rate = '') {
+  const tbody = document.getElementById('editPurItemsBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="text-align:center; color:var(--muted); font-size:11px;">${tbody.children.length + 1}</td>
+    <td><input type="text" class="edit-pur-desc" placeholder="Article name" value="${escapeHtml(desc)}" style="width:100%;"></td>
+    <td><input type="number" class="edit-pur-qty" placeholder="0" value="${qty}" min="0" step="any" oninput="calculateEditPurTotals()" style="width:100%;"></td>
+    <td><input type="number" class="edit-pur-rate" placeholder="0" value="${rate}" min="0" step="any" oninput="calculateEditPurTotals()" style="width:100%;"></td>
+    <td class="edit-pur-row-total" style="text-align:right; font-weight:700; color:#0c4a6e;">0.00</td>
+    <td style="text-align:center;"><button type="button" class="btn-del-row" onclick="this.closest('tr').remove(); calculateEditPurTotals();">&times;</button></td>
+  `;
+  tbody.appendChild(tr);
+  calculateEditPurTotals();
+}
+
+function addEditPurCustomChargeRow(label = '', amt = 0) {
+  const container = document.getElementById('editPurCustomChargesList');
+  const div = document.createElement('div');
+  div.className = 'custom-charge-row';
+  div.innerHTML = `
+    <input type="text" class="edit-pur-cc-label" placeholder="Charge Name" value="${escapeHtml(label)}">
+    <input type="number" class="edit-pur-cc-amt" placeholder="Amount" value="${amt || ''}" min="0" oninput="calculateEditPurTotals()">
+    <button type="button" class="btn-del-row" onclick="this.parentElement.remove(); calculateEditPurTotals();">&times;</button>
+  `;
+  container.appendChild(div);
+}
+
+function calculateEditPurTotals() {
+  let subtotal = 0;
+  const rows = document.querySelectorAll('#editPurItemsBody tr');
+  rows.forEach((r, idx) => {
+    const qty = parseFloat(r.querySelector('.edit-pur-qty').value) || 0;
+    const rate = parseFloat(r.querySelector('.edit-pur-rate').value) || 0;
+    const lineTotal = qty * rate;
+    subtotal += lineTotal;
+    r.querySelector('.edit-pur-row-total').textContent = lineTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+    r.children[0].textContent = idx + 1;
+  });
+
+  const transport = parseFloat(document.getElementById('editPurTransport').value) || 0;
+  const loading = parseFloat(document.getElementById('editPurLoading').value) || 0;
+  const tax = parseFloat(document.getElementById('editPurTax').value) || 0;
+  const discount = parseFloat(document.getElementById('editPurDiscount').value) || 0;
+
+  let customTotal = 0;
+  document.querySelectorAll('#editPurCustomChargesList .edit-pur-cc-amt').forEach(inp => {
+    customTotal += (parseFloat(inp.value) || 0);
+  });
+
+  const grandTotal = Math.max(0, (subtotal + transport + loading + tax + customTotal) - discount);
+  document.getElementById('editPurSubtotalDisplay').textContent = subtotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+  document.getElementById('editPurGrandTotalDisplay').textContent = grandTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+
+  return { subtotal, transport, loading, tax, discount, customTotal, grandTotal };
+}
+
+async function saveEditedPurchaseInvoice() {
+  if (!editingPurchaseTxId) return;
+  const supplierId = document.getElementById('editPurSupplierSelect').value;
+  if (!supplierId) {
+    showToast('Please select a supplier', true);
+    return;
+  }
+
+  const items = [];
+  document.querySelectorAll('#editPurItemsBody tr').forEach(r => {
+    const desc = r.querySelector('.edit-pur-desc').value.trim();
+    const qty = parseFloat(r.querySelector('.edit-pur-qty').value) || 0;
+    const rate = parseFloat(r.querySelector('.edit-pur-rate').value) || 0;
+    if (desc && qty > 0) {
+      items.push({ desc, qty, rate, amount: qty * rate });
+    }
+  });
+
+  if (!items.length) {
+    showToast('Please enter at least 1 valid line item description and quantity', true);
+    return;
+  }
+
+  const totals = calculateEditPurTotals();
+  if (totals.grandTotal <= 0) {
+    showToast('Grand total must be greater than zero', true);
+    return;
+  }
+
+  const customCharges = [];
+  document.querySelectorAll('#editPurCustomChargesList .custom-charge-row').forEach(row => {
+    const label = row.querySelector('.edit-pur-cc-label').value.trim();
+    const amount = parseFloat(row.querySelector('.edit-pur-cc-amt').value) || 0;
+    if (label && amount > 0) {
+      customCharges.push({ label, amount });
+    }
+  });
+
+  const payload = {
+    supplier_id: supplierId,
+    date: document.getElementById('editPurDate').value || new Date().toISOString().slice(0, 10),
+    items,
+    subtotal: totals.subtotal,
+    transport: totals.transport,
+    loading: totals.loading,
+    tax: totals.tax,
+    discount: totals.discount,
+    custom_charges: customCharges,
+    grand_total: totals.grandTotal,
+    notes: document.getElementById('editPurNotes').value.trim()
+  };
+
+  showLoader();
+  try {
+    const res = await sbUpdate('supplier_transactions', editingPurchaseTxId, payload);
+    const updatedTx = (res && res.length) ? res[0] : null;
+    const idx = supplierTransactions.findIndex(t => t.id == editingPurchaseTxId);
+    if (idx !== -1) {
+      supplierTransactions[idx] = updatedTx || { ...supplierTransactions[idx], ...payload };
+    }
+    closeEditPurchaseModal();
+    renderInvoicesList();
+    renderSuppliersList();
+    updateFinancialHero();
+    if (document.getElementById('ledgerSupplierSelect').value) {
+      loadSupplierLedger();
+    }
+    showToast('Purchase invoice updated successfully');
+  } catch (e) {
+    console.error(e);
+    showToast('Failed to update invoice: ' + (e.message || 'unknown error'), true);
+  }
+  hideLoader();
 }
 
 function reprintPaymentVoucher(pmId) {

@@ -258,6 +258,228 @@
 }
 .ws-head-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
+/* ── Enhanced Workspace Items Toolbar & Cards ── */
+.ws-toolbar {
+  position: sticky;
+  top: -1px;
+  z-index: 15;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(15, 39, 68, 0.06);
+}
+.ws-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ws-search-box {
+  position: relative;
+  flex: 1;
+  min-width: 190px;
+}
+.ws-search-box input {
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 32px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #f8fafc;
+  color: #0f172a;
+  box-sizing: border-box;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.ws-search-box input:focus {
+  outline: none;
+  border-color: #0369a1;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12);
+}
+.ws-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.ws-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: #e2e8f0;
+  color: #475569;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.ws-filter-select {
+  height: 36px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fff;
+  color: #0f2744;
+}
+.ws-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  align-items: center;
+}
+.ws-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ws-pill:hover { background: #e2e8f0; }
+.ws-pill.active {
+  background: #0f2744;
+  color: #fff;
+  border-color: #0f2744;
+}
+.ws-pill .ws-pill-cnt {
+  background: rgba(15, 23, 42, 0.08);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+}
+.ws-pill.active .ws-pill-cnt {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.ws-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 11px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Item progress bar & quick actions */
+.wi-mini-prog {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+  width: 100%;
+  max-width: 180px;
+}
+.wi-mini-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  border-radius: 999px;
+  transition: width 0.2s;
+}
+.wi-card-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.wi-quick-bar {
+  display: none;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.wi-quick-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f2744;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.wi-quick-btn:hover { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+.wi-toggle-btn {
+  display: none;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #0f2744;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wi-dirty-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.ws-sticky-save {
+  position: sticky;
+  bottom: -2px;
+  z-index: 15;
+  margin-top: 10px;
+  background: rgba(15, 39, 68, 0.96);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  box-shadow: 0 6px 20px rgba(15, 39, 68, 0.25);
+}
+
+.track-table tr.wi-row-dirty {
+  background: #fffbeb !important;
+}
+.track-table tr.wi-row-done td:first-child {
+  border-left: 3px solid #10b981;
+}
+
+@media (min-width: 769px) {
+  .track-table-wrap { max-height: 55vh; overflow-y: auto; }
+  .track-table thead th { position: sticky; top: 0; z-index: 5; }
+  .wi-quick-bar { display: flex; }
+}
+
 @media (max-width: 768px) {
   .modal-overlay { padding: 6px; }
   .modal-content { padding: 14px; max-height: 94vh; border-radius: 12px; }
@@ -282,15 +504,31 @@
   .track-table, .track-table tbody { display: block; width: 100%; }
   .track-table tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 11px;
     padding: 10px;
-    margin-bottom: 10px;
-    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    margin-bottom: 8px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
   }
+  .track-table tr.wi-collapsed {
+    padding: 9px 10px;
+    margin-bottom: 6px;
+  }
+  .track-table tr.wi-collapsed td:not(:first-child) {
+    display: none;
+  }
+  .track-table tr.wi-collapsed td:first-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  .track-table tr:not(.wi-collapsed) .wi-quick-bar {
+    display: flex;
+  }
+  .wi-toggle-btn { display: inline-flex; align-items: center; gap: 4px; }
   .track-table td {
     display: flex;
     flex-direction: column;
@@ -302,19 +540,21 @@
   .track-table td:first-child {
     grid-column: 1 / -1;
     border-bottom: 1px solid #f1f5f9;
-    padding-bottom: 6px;
+    padding-bottom: 7px;
     margin-bottom: 2px;
   }
+  .track-table td:nth-child(10) { grid-column: span 1; }
   .track-table td:last-child { grid-column: 1 / -1; }
   .track-table td[data-label]::before {
     content: attr(data-label);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
     color: var(--muted);
     text-transform: uppercase;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
-  .track-input, .track-input-wide { width: 100%; height: 34px; box-sizing: border-box; }
+  .track-input, .track-input-wide { width: 100%; height: 33px; box-sizing: border-box; font-size: 12px; }
+  .wi-mini-prog { max-width: 100%; }
 }
 
 .log-item {
@@ -556,15 +796,45 @@
 
     <!-- WS Tab 1: Items Tracking -->
     <div id="wsTab-items">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-        <div style="font-size:11.5px;color:var(--muted);">Update Graded Pcs, Final Checked Pcs, Packed Pcs, Weight (kg), Bales &amp; Remarks directly below.</div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <label id="wsShowPricesWrap" style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer;">
-            <input type="checkbox" id="wsShowPricesPdf"> Include Prices in Customer PDF
-          </label>
-          <button class="btn-action-sm success" onclick="saveAllWorkspaceItems()">💾 Save Progress</button>
+      <div class="ws-toolbar">
+        <div class="ws-search-row">
+          <div class="ws-search-box">
+            <span class="ws-search-icon">🔍</span>
+            <input type="text" id="wsItemSearch" placeholder="Search item name, grade, size, or remarks..." oninput="onWsItemSearchInput()">
+            <button type="button" class="ws-search-clear" id="wsItemSearchClear" onclick="clearWsItemSearch()" title="Clear search">&times;</button>
+          </div>
+          <select id="wsItemGradeFilter" class="ws-filter-select" onchange="filterWorkspaceItems()">
+            <option value="">All Grades</option>
+          </select>
+          <select id="wsItemSort" class="ws-filter-select" onchange="sortWorkspaceItems()">
+            <option value="default">Sort: Order</option>
+            <option value="name">Sort: Name (A-Z)</option>
+            <option value="remaining">Sort: Remaining Pcs</option>
+            <option value="progress_asc">Sort: Progress (Low-High)</option>
+          </select>
+        </div>
+
+        <div class="ws-filter-pills" id="wsStatusPills">
+          <button type="button" class="ws-pill active" data-filter="all" onclick="setWsItemStatusFilter('all')">All <span class="ws-pill-cnt" id="wsCntAll">0</span></button>
+          <button type="button" class="ws-pill" data-filter="incomplete" onclick="setWsItemStatusFilter('incomplete')">Incomplete <span class="ws-pill-cnt" id="wsCntInc">0</span></button>
+          <button type="button" class="ws-pill" data-filter="in_progress" onclick="setWsItemStatusFilter('in_progress')">In Progress <span class="ws-pill-cnt" id="wsCntProg">0</span></button>
+          <button type="button" class="ws-pill" data-filter="completed" onclick="setWsItemStatusFilter('completed')">Completed <span class="ws-pill-cnt" id="wsCntDone">0</span></button>
+          <button type="button" class="ws-pill" data-filter="issues" onclick="setWsItemStatusFilter('issues')">Repair / Wash <span class="ws-pill-cnt" id="wsCntIssues">0</span></button>
+          <button type="button" class="ws-pill" data-filter="shortage" onclick="setWsItemStatusFilter('shortage')">Shortage <span class="ws-pill-cnt" id="wsCntShort">0</span></button>
+        </div>
+
+        <div class="ws-meta-bar">
+          <div id="wsItemsMatchSummary" style="font-weight:700; color:#334155;">Showing 0 items</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn-action-sm" id="wsToggleAllBtn" onclick="toggleAllWsItems()" style="padding:4px 8px; font-size:11px;">📂 Expand All</button>
+            <label id="wsShowPricesWrap" style="font-size:11px; font-weight:700; display:flex; align-items:center; gap:4px; cursor:pointer; color:#0f2744;">
+              <input type="checkbox" id="wsShowPricesPdf"> Prices in PDF
+            </label>
+            <button type="button" class="btn-action-sm success" onclick="saveAllWorkspaceItems()" style="padding:5px 10px;">💾 Save Progress</button>
+          </div>
         </div>
       </div>
+
       <div class="track-table-wrap">
         <table class="track-table">
           <thead>
@@ -584,6 +854,18 @@
           </thead>
           <tbody id="wsItemsTbody"></tbody>
         </table>
+      </div>
+      <div id="wsItemsEmptyState" style="display:none; padding:26px 14px; text-align:center; color:var(--muted); background:#f8fafc; border:1px dashed var(--border); border-radius:10px; margin-top:8px; font-size:12.5px;">
+        No items match your search or filter. <button type="button" class="btn-action-sm" onclick="resetWsItemFilters()" style="margin-left:6px;">Reset Filters</button>
+      </div>
+
+      <div class="ws-sticky-save" id="wsStickySaveBar">
+        <div style="font-size:11.5px; font-weight:600;">
+          <span id="wsUnsavedText">All changes saved</span>
+        </div>
+        <button type="button" class="btn-action-sm success" onclick="saveAllWorkspaceItems()" style="background:#10b981; color:#fff; border:none; font-weight:800; padding:7px 14px;">
+          💾 Save All Progress
+        </button>
       </div>
     </div>
 
@@ -1110,6 +1392,227 @@ function switchWsTab(tabId) {
   });
 }
 
+let wsItemStatusFilter = 'all';
+let wsAllExpanded = false;
+
+function onWsItemSearchInput() {
+  const inp = document.getElementById('wsItemSearch');
+  const clr = document.getElementById('wsItemSearchClear');
+  if (clr) clr.style.display = inp.value.trim() ? 'flex' : 'none';
+  filterWorkspaceItems();
+}
+
+function clearWsItemSearch() {
+  const inp = document.getElementById('wsItemSearch');
+  inp.value = '';
+  document.getElementById('wsItemSearchClear').style.display = 'none';
+  filterWorkspaceItems();
+  inp.focus();
+}
+
+function setWsItemStatusFilter(filterKey) {
+  wsItemStatusFilter = filterKey;
+  document.querySelectorAll('#wsStatusPills .ws-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-filter') === filterKey);
+  });
+  filterWorkspaceItems();
+}
+
+function resetWsItemFilters() {
+  document.getElementById('wsItemSearch').value = '';
+  document.getElementById('wsItemSearchClear').style.display = 'none';
+  document.getElementById('wsItemGradeFilter').value = '';
+  document.getElementById('wsItemSort').value = 'default';
+  setWsItemStatusFilter('all');
+  sortWorkspaceItems();
+}
+
+function getWsRowMetrics(r) {
+  const req = parseInt(r.getAttribute('data-req'), 10) || 0;
+  const graded = parseInt(r.querySelector('.wi-graded')?.value, 10) || 0;
+  const repair = parseInt(r.querySelector('.wi-repair')?.value, 10) || 0;
+  const wash = parseInt(r.querySelector('.wi-wash')?.value, 10) || 0;
+  const checked = parseInt(r.querySelector('.wi-checked')?.value, 10) || 0;
+  const packed = parseInt(r.querySelector('.wi-packed')?.value, 10) || 0;
+  const status = r.querySelector('.wi-status')?.value || 'Pending';
+  const best = Math.max(graded, checked, packed);
+  const pct = req > 0 ? Math.min(100, Math.round((best / req) * 100)) : 0;
+  const isDone = (req > 0 && best >= req) || status === 'Checked' || status === 'Packed';
+  return { req, graded, repair, wash, checked, packed, status, best, pct, isDone };
+}
+
+function rowMatchesWsStatus(m, filterKey) {
+  if (filterKey === 'all') return true;
+  if (filterKey === 'incomplete') return !m.isDone;
+  if (filterKey === 'in_progress') return m.status === 'In Progress' || m.status === 'Graded' || (m.best > 0 && !m.isDone);
+  if (filterKey === 'completed') return m.isDone;
+  if (filterKey === 'issues') return m.repair > 0 || m.wash > 0 || m.status === 'Repair' || m.status === 'Wash';
+  if (filterKey === 'shortage') return m.status === 'Shortage';
+  return true;
+}
+
+function updateWsFilterCounts() {
+  const rows = [...document.querySelectorAll('#wsItemsTbody tr')];
+  let all = rows.length, inc = 0, prog = 0, done = 0, issues = 0, shortCnt = 0;
+  rows.forEach(r => {
+    const m = getWsRowMetrics(r);
+    if (!m.isDone) inc++;
+    if (rowMatchesWsStatus(m, 'in_progress')) prog++;
+    if (m.isDone) done++;
+    if (rowMatchesWsStatus(m, 'issues')) issues++;
+    if (m.status === 'Shortage') shortCnt++;
+  });
+  const setCnt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setCnt('wsCntAll', all);
+  setCnt('wsCntInc', inc);
+  setCnt('wsCntProg', prog);
+  setCnt('wsCntDone', done);
+  setCnt('wsCntIssues', issues);
+  setCnt('wsCntShort', shortCnt);
+}
+
+function filterWorkspaceItems() {
+  const q = (document.getElementById('wsItemSearch')?.value || '').trim().toLowerCase();
+  const gradeFilter = document.getElementById('wsItemGradeFilter')?.value || '';
+  const rows = [...document.querySelectorAll('#wsItemsTbody tr')];
+
+  let visibleCount = 0;
+  let visibleReq = 0;
+  let visibleDone = 0;
+
+  rows.forEach(r => {
+    const name = r.getAttribute('data-name') || '';
+    const grade = r.getAttribute('data-grade') || '';
+    const remarks = (r.querySelector('.wi-remarks')?.value || '').toLowerCase();
+    const m = getWsRowMetrics(r);
+
+    const textMatch = !q || name.includes(q) || grade.toLowerCase().includes(q) || remarks.includes(q);
+    const gradeMatch = !gradeFilter || grade === gradeFilter;
+    const statusMatch = rowMatchesWsStatus(m, wsItemStatusFilter);
+
+    const show = textMatch && gradeMatch && statusMatch;
+    r.style.display = show ? '' : 'none';
+    if (show) {
+      visibleCount++;
+      visibleReq += m.req;
+      visibleDone += m.best;
+    }
+  });
+
+  const summary = document.getElementById('wsItemsMatchSummary');
+  if (summary) {
+    summary.textContent = `Showing ${visibleCount} of ${rows.length} items • ${visibleDone.toLocaleString()} / ${visibleReq.toLocaleString()} pcs`;
+  }
+  const emptyEl = document.getElementById('wsItemsEmptyState');
+  if (emptyEl) {
+    emptyEl.style.display = (rows.length > 0 && visibleCount === 0) ? 'block' : 'none';
+  }
+}
+
+function sortWorkspaceItems() {
+  const sortBy = document.getElementById('wsItemSort')?.value || 'default';
+  const tbody = document.getElementById('wsItemsTbody');
+  const rows = [...tbody.querySelectorAll('tr')];
+  rows.sort((a, b) => {
+    if (sortBy === 'name') {
+      return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+    }
+    if (sortBy === 'remaining') {
+      const ma = getWsRowMetrics(a), mb = getWsRowMetrics(b);
+      return (mb.req - mb.best) - (ma.req - ma.best);
+    }
+    if (sortBy === 'progress_asc') {
+      return getWsRowMetrics(a).pct - getWsRowMetrics(b).pct;
+    }
+    return (parseInt(a.getAttribute('data-orig-idx'), 10) || 0) - (parseInt(b.getAttribute('data-orig-idx'), 10) || 0);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+function toggleWsItemRow(btn) {
+  const tr = btn.closest('tr');
+  if (!tr) return;
+  const collapsed = tr.classList.toggle('wi-collapsed');
+  btn.textContent = collapsed ? '✏️ Edit' : '▲ Hide';
+}
+
+function toggleAllWsItems() {
+  wsAllExpanded = !wsAllExpanded;
+  document.querySelectorAll('#wsItemsTbody tr').forEach(tr => {
+    tr.classList.toggle('wi-collapsed', !wsAllExpanded);
+    const btn = tr.querySelector('.wi-toggle-btn');
+    if (btn) btn.textContent = wsAllExpanded ? '▲ Hide' : '✏️ Edit';
+  });
+  const toggleBtn = document.getElementById('wsToggleAllBtn');
+  if (toggleBtn) toggleBtn.textContent = wsAllExpanded ? '📁 Collapse All' : '📂 Expand All';
+}
+
+function onWsRowInput(el) {
+  const tr = el.closest('tr');
+  if (!tr) return;
+  tr.classList.add('wi-row-dirty');
+  const dot = tr.querySelector('.wi-dirty-dot');
+  if (dot) dot.style.display = 'inline-block';
+
+  const m = getWsRowMetrics(tr);
+  tr.classList.toggle('wi-row-done', m.isDone);
+  const statEl = tr.querySelector('.wi-live-stat');
+  if (statEl) {
+    statEl.textContent = `${m.best.toLocaleString()} / ${m.req.toLocaleString()} pcs (${m.pct}%)`;
+    statEl.style.color = m.isDone ? '#059669' : '#0369a1';
+  }
+  const fillEl = tr.querySelector('.wi-mini-prog-fill');
+  if (fillEl) fillEl.style.width = `${m.pct}%`;
+
+  updateWsUnsavedBanner();
+  updateWsFilterCounts();
+}
+
+function quickAdjustWsItem(btn, field, delta) {
+  const tr = btn.closest('tr');
+  const inp = tr?.querySelector(`.wi-${field}`);
+  if (!inp) return;
+  inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + delta);
+  const statusSel = tr.querySelector('.wi-status');
+  if (statusSel && statusSel.value === 'Pending') statusSel.value = 'In Progress';
+  onWsRowInput(inp);
+}
+
+function quickSetWsReq(btn) {
+  const tr = btn.closest('tr');
+  const req = parseInt(tr?.getAttribute('data-req'), 10) || 0;
+  const inp = tr?.querySelector('.wi-graded');
+  if (!inp) return;
+  inp.value = req;
+  const statusSel = tr.querySelector('.wi-status');
+  if (statusSel && (statusSel.value === 'Pending' || statusSel.value === 'In Progress')) {
+    statusSel.value = 'Graded';
+  }
+  onWsRowInput(inp);
+}
+
+function quickCopyGradedToChecked(btn) {
+  const tr = btn.closest('tr');
+  const graded = parseInt(tr?.querySelector('.wi-graded')?.value, 10) || 0;
+  const checkedInp = tr?.querySelector('.wi-checked');
+  if (!checkedInp) return;
+  checkedInp.value = graded;
+  const statusSel = tr.querySelector('.wi-status');
+  if (statusSel && graded > 0) statusSel.value = 'Checked';
+  onWsRowInput(checkedInp);
+}
+
+function updateWsUnsavedBanner() {
+  const dirtyCount = document.querySelectorAll('#wsItemsTbody tr.wi-row-dirty').length;
+  const el = document.getElementById('wsUnsavedText');
+  if (!el) return;
+  if (dirtyCount > 0) {
+    el.innerHTML = `<span style="color:#fbbf24;">● ${dirtyCount} item${dirtyCount === 1 ? '' : 's'} modified (unsaved)</span>`;
+  } else {
+    el.innerHTML = `<span style="color:#a7f3d0;">✓ All changes saved</span>`;
+  }
+}
+
 function renderWorkspace() {
   const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
   if (!o) return;
@@ -1135,30 +1638,68 @@ function renderWorkspace() {
     <div class="prog-track"><div class="prog-fill" style="width:${st.pct}%;"></div></div>
   `;
 
+  // Populate grade filter options
+  const grades = [...new Set(st.items.map(it => (it.category || 'Grade A').trim()).filter(Boolean))].sort();
+  const gradeSel = document.getElementById('wsItemGradeFilter');
+  const prevGrade = gradeSel.value;
+  gradeSel.innerHTML = '<option value="">All Grades</option>' + grades.map(g => `<option value="${escapeHtml(g)}" ${g === prevGrade ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+
   // Items table
   const tbody = document.getElementById('wsItemsTbody');
-  tbody.innerHTML = st.items.map(it => `
-    <tr data-item-id="${it.id}">
+  const collapseByDefault = st.items.length > 5;
+  tbody.innerHTML = st.items.map((it, idx) => {
+    const req = parseInt(it.req_pcs, 10) || 0;
+    const best = Math.max(parseInt(it.graded_pcs, 10) || 0, parseInt(it.checked_pcs, 10) || 0, parseInt(it.packed_pcs, 10) || 0);
+    const pct = req > 0 ? Math.min(100, Math.round((best / req) * 100)) : 0;
+    const isDone = req > 0 && best >= req;
+    const grade = it.category || 'Grade A';
+    return `
+    <tr data-item-id="${it.id}" data-orig-idx="${idx}" data-req="${req}" data-name="${escapeHtml((it.item_name || '').toLowerCase())}" data-grade="${escapeHtml(grade)}" class="${collapseByDefault ? 'wi-collapsed' : ''} ${isDone ? 'wi-row-done' : ''}">
       <td>
-        <div style="font-weight:800;color:#0f172a;">${escapeHtml(it.item_name)}</div>
-        <div style="font-size:10.5px;color:var(--muted);">${escapeHtml(it.category || 'Grade A')}${it.size_spec ? ' • ' + escapeHtml(it.size_spec) : ''}</div>
+        <div class="wi-card-head-row">
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800;color:#0f172a;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+              <span>${escapeHtml(it.item_name)}</span>
+              <span class="wi-dirty-dot" style="display:none;" title="Unsaved changes"></span>
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:1px;">
+              ${escapeHtml(grade)}${it.size_spec ? ' • ' + escapeHtml(it.size_spec) : ''}
+              &bull; <strong class="wi-live-stat" style="color:${isDone ? '#059669' : '#0369a1'};">${best.toLocaleString()} / ${req.toLocaleString()} pcs (${pct}%)</strong>
+            </div>
+            <div class="wi-mini-prog"><div class="wi-mini-prog-fill" style="width:${pct}%;"></div></div>
+            <div class="wi-quick-bar">
+              <button type="button" class="wi-quick-btn" onclick="quickAdjustWsItem(this, 'graded', 10)" title="Add 10 to Graded">+10 Graded</button>
+              <button type="button" class="wi-quick-btn" onclick="quickAdjustWsItem(this, 'graded', 50)" title="Add 50 to Graded">+50 Graded</button>
+              <button type="button" class="wi-quick-btn" onclick="quickSetWsReq(this)" title="Set Graded = Req Pcs">= Req (${req})</button>
+              <button type="button" class="wi-quick-btn" onclick="quickCopyGradedToChecked(this)" title="Copy Graded to Checked">✓ Checked</button>
+            </div>
+          </div>
+          <button type="button" class="wi-toggle-btn" onclick="toggleWsItemRow(this)">${collapseByDefault ? '✏️ Edit' : '▲ Hide'}</button>
+        </div>
       </td>
-      <td data-label="Req Pcs" style="text-align:center;font-weight:800;">${it.req_pcs || 0}</td>
-      <td data-label="Graded Pcs" style="text-align:center;"><input type="number" class="track-input wi-graded" value="${it.graded_pcs || 0}"></td>
-      <td data-label="Repair Pcs" style="text-align:center;"><input type="number" class="track-input wi-repair" value="${it.repair_pcs || 0}"></td>
-      <td data-label="Wash Pcs" style="text-align:center;"><input type="number" class="track-input wi-wash" value="${it.wash_pcs || 0}"></td>
-      <td data-label="Checked Pcs" style="text-align:center;"><input type="number" class="track-input wi-checked" value="${it.checked_pcs || 0}"></td>
-      <td data-label="Packed Pcs" style="text-align:center;"><input type="number" class="track-input wi-packed" value="${it.packed_pcs || 0}"></td>
-      <td data-label="Weight (kg)" style="text-align:center;"><input type="number" step="0.1" class="track-input wi-weight" value="${it.actual_weight_kg || 0}"></td>
-      <td data-label="Bales" style="text-align:center;"><input type="number" class="track-input wi-bales" value="${it.bales_count || 0}"></td>
+      <td data-label="Req Pcs" style="text-align:center;font-weight:800;">${req}</td>
+      <td data-label="Graded Pcs" style="text-align:center;"><input type="number" class="track-input wi-graded" value="${it.graded_pcs || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Repair Pcs" style="text-align:center;"><input type="number" class="track-input wi-repair" value="${it.repair_pcs || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Wash Pcs" style="text-align:center;"><input type="number" class="track-input wi-wash" value="${it.wash_pcs || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Checked Pcs" style="text-align:center;"><input type="number" class="track-input wi-checked" value="${it.checked_pcs || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Packed Pcs" style="text-align:center;"><input type="number" class="track-input wi-packed" value="${it.packed_pcs || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Weight (kg)" style="text-align:center;"><input type="number" step="0.1" class="track-input wi-weight" value="${it.actual_weight_kg || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Bales" style="text-align:center;"><input type="number" class="track-input wi-bales" value="${it.bales_count || 0}" oninput="onWsRowInput(this)"></td>
       <td data-label="Status">
-        <select class="track-input-wide wi-status">
+        <select class="track-input-wide wi-status" onchange="onWsRowInput(this)">
           ${['Pending', 'In Progress', 'Graded', 'Repair', 'Wash', 'Checked', 'Packed', 'Shortage'].map(s => `<option value="${s}" ${it.item_status === s ? 'selected' : ''}>${s}</option>`).join('')}
         </select>
       </td>
-      <td data-label="Remarks"><input type="text" class="track-input-wide wi-remarks" value="${escapeHtml(it.remarks || '')}" placeholder="Remarks..."></td>
+      <td data-label="Remarks"><input type="text" class="track-input-wide wi-remarks" value="${escapeHtml(it.remarks || '')}" placeholder="Remarks..." oninput="onWsRowInput(this)"></td>
     </tr>
-  `).join('');
+  `;}).join('');
+
+  wsAllExpanded = !collapseByDefault;
+  const toggleAllBtn = document.getElementById('wsToggleAllBtn');
+  if (toggleAllBtn) toggleAllBtn.textContent = wsAllExpanded ? '📁 Collapse All' : '📂 Expand All';
+  updateWsUnsavedBanner();
+  updateWsFilterCounts();
+  filterWorkspaceItems();
 
   // Dispatches list
   document.getElementById('dspDate').value = new Date().toISOString().slice(0, 10);
@@ -1231,12 +1772,16 @@ async function saveAllWorkspaceItems() {
     };
     Object.assign(it, patch);
     try { await sbUpdate('order_items', it.id, patch); } catch (e) {}
+    r.classList.remove('wi-row-dirty');
+    const dot = r.querySelector('.wi-dirty-dot');
+    if (dot) dot.style.display = 'none';
   }
 
   const st = computeOrderStats(o.id);
   o.actual_weight_kg = st.weight;
   o.total_bales = st.bales;
   try { await sbUpdate('orders', o.id, { actual_weight_kg: st.weight, total_bales: st.bales }); } catch (e) {}
+  updateWsUnsavedBanner();
 
   await appendOrderLog(o.id, 'Item Progress Saved', `Updated counts (${st.bestDone}/${st.req} pcs, Repair: ${st.repair}, Wash: ${st.wash}, ${st.weight.toFixed(1)} kg, ${st.bales} bales)`);
   saveLocalCaches();

@@ -486,6 +486,90 @@
   </div>
 </div>
 
+<!-- Modal: Edit Sales Invoice -->
+<div class="modal-overlay" id="editSaleModal">
+  <div class="modal-content" style="max-width:760px; width:95%; max-height:90vh; overflow-y:auto;">
+    <div class="modal-head">
+      <div class="modal-title">Edit Sales Invoice <span id="editSaleInvoiceNoBadge" class="doc-ref-badge" style="margin-left:6px; color:#065f46; background:#ecfdf5; border-color:#a7f3d0;"></span></div>
+      <button class="btn-modal-close" onclick="closeEditSaleModal()">&times;</button>
+    </div>
+
+    <div class="field-grid-2">
+      <div class="field">
+        <label>Buyer *</label>
+        <select id="editSaleBuyerSelect"></select>
+      </div>
+      <div class="field">
+        <label>Invoice Date *</label>
+        <input type="date" id="editSaleDate">
+      </div>
+    </div>
+
+    <div style="margin:12px 0 6px; display:flex; justify-content:space-between; align-items:center;">
+      <label style="font-weight:700; font-size:12px; color:#065f46;">Garment Articles &amp; Quantities</label>
+      <button type="button" class="btn-action-sm primary" onclick="addEditSaleItemRow()" style="background:#059669; color:#fff;">+ Add Article</button>
+    </div>
+
+    <div style="overflow-x:auto; border:1px solid var(--border); border-radius:8px; margin-bottom:12px;">
+      <table class="items-table" style="width:100%; border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="width:32px;">#</th>
+            <th>Article Description</th>
+            <th style="width:80px;">Qty</th>
+            <th style="width:95px;">Rate</th>
+            <th style="width:80px;">Disc</th>
+            <th style="width:105px; text-align:right;">Total</th>
+            <th style="width:36px;"></th>
+          </tr>
+        </thead>
+        <tbody id="editSaleItemsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="field-grid-2">
+      <div class="field">
+        <label>Shipping / Transport</label>
+        <input type="number" id="editSaleTransport" value="0" min="0" oninput="calculateEditSaleTotals()">
+      </div>
+      <div class="field">
+        <label>Tax</label>
+        <input type="number" id="editSaleTax" value="0" min="0" oninput="calculateEditSaleTotals()">
+      </div>
+      <div class="field">
+        <label>Overall Discount</label>
+        <input type="number" id="editSaleDiscount" value="0" min="0" oninput="calculateEditSaleTotals()">
+      </div>
+      <div class="field">
+        <label>Notes / Remarks</label>
+        <input type="text" id="editSaleNotes" placeholder="Optional notes...">
+      </div>
+    </div>
+
+    <div style="margin:8px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <label style="font-size:11.5px; font-weight:600; color:var(--muted);">Custom Charges (Optional)</label>
+        <button type="button" class="btn-action-sm" onclick="addEditSaleCustomChargeRow()">+ Add Charge</button>
+      </div>
+      <div id="editSaleCustomChargesList"></div>
+    </div>
+
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+      <div style="font-size:12px; color:#064e3b;">
+        Subtotal: <b id="editSaleSubtotalDisplay">0.00</b>
+      </div>
+      <div style="font-size:15px; font-weight:800; color:#059669;">
+        Grand Total: <span id="editSaleGrandTotalDisplay">0.00</span>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button class="btn-cancel" onclick="closeEditSaleModal()">Cancel</button>
+      <button class="btn-save" style="background:#059669;" onclick="saveEditedSaleInvoice()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bottom Navigation Bar -->
 <div id="appDoubleNav" class="double-nav-container"></div>
 <div class="toast" id="toast"></div>
@@ -1522,6 +1606,9 @@ function renderInvoicesList() {
             <button class="btn-action-sm primary" style="background:#059669; color:#fff;" onclick="reprintSalesInvoice('${tx.id}')">
               🖨 View / Reprint Sales Invoice (PDF)
             </button>
+            <button class="btn-action-sm" style="background:#f59e0b; color:#fff; border-color:#d97706;" onclick="openEditSaleModal('${tx.id}')">
+              ✏️ Edit Invoice
+            </button>
             <button class="btn-action-sm" onclick="openBuyerLedger('${b.id}')">
               📑 View in Ledger
             </button>
@@ -1580,6 +1667,181 @@ function reprintSalesInvoice(txId) {
   const b = buyers.find(x => x.id == tx.buyer_id) || {};
   const htmlDoc = buildSalesInvoice(b, tx, []);
   previewDocument(htmlDoc, `Sales Invoice - ${tx.invoice_no}`);
+}
+
+let editingSaleTxId = null;
+
+function openEditSaleModal(txId) {
+  const tx = buyerTransactions.find(t => t.id == txId);
+  if (!tx) {
+    showToast('Sales invoice not found', true);
+    return;
+  }
+  editingSaleTxId = tx.id;
+  document.getElementById('editSaleInvoiceNoBadge').textContent = tx.invoice_no || '';
+
+  const sel = document.getElementById('editSaleBuyerSelect');
+  sel.innerHTML = buyers.map(b => `<option value="${b.id}" ${b.id == tx.buyer_id ? 'selected' : ''}>${escapeHtml(b.name)}${b.company ? ' (' + escapeHtml(b.company) + ')' : ''}</option>`).join('');
+
+  document.getElementById('editSaleDate').value = tx.date || new Date().toISOString().slice(0, 10);
+  document.getElementById('editSaleTransport').value = parseFloat(tx.transport) || 0;
+  document.getElementById('editSaleTax').value = parseFloat(tx.tax) || 0;
+  document.getElementById('editSaleDiscount').value = parseFloat(tx.discount) || 0;
+  document.getElementById('editSaleNotes').value = tx.notes || '';
+
+  const tbody = document.getElementById('editSaleItemsBody');
+  tbody.innerHTML = '';
+  const items = Array.isArray(tx.items) ? tx.items : [];
+  if (items.length) {
+    items.forEach(it => addEditSaleItemRow(it.desc || it.name || '', it.qty || 0, it.rate || 0, it.discount || 0));
+  } else {
+    addEditSaleItemRow();
+  }
+
+  const ccList = document.getElementById('editSaleCustomChargesList');
+  ccList.innerHTML = '';
+  const charges = Array.isArray(tx.custom_charges) ? tx.custom_charges : [];
+  charges.forEach(c => addEditSaleCustomChargeRow(c.label || '', c.amount || 0));
+
+  calculateEditSaleTotals();
+  document.getElementById('editSaleModal').classList.add('open');
+}
+
+function closeEditSaleModal() {
+  document.getElementById('editSaleModal').classList.remove('open');
+  editingSaleTxId = null;
+}
+
+function addEditSaleItemRow(desc = '', qty = '', rate = '', disc = 0) {
+  const tbody = document.getElementById('editSaleItemsBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="text-align:center; color:var(--muted); font-size:11px;">${tbody.children.length + 1}</td>
+    <td><input type="text" class="edit-sale-desc" placeholder="Article name" value="${escapeHtml(desc)}" style="width:100%;"></td>
+    <td><input type="number" class="edit-sale-qty" placeholder="0" value="${qty}" min="0" step="any" oninput="calculateEditSaleTotals()" style="width:100%;"></td>
+    <td><input type="number" class="edit-sale-rate" placeholder="0" value="${rate}" min="0" step="any" oninput="calculateEditSaleTotals()" style="width:100%;"></td>
+    <td><input type="number" class="edit-sale-disc" placeholder="0" value="${disc || 0}" min="0" step="any" oninput="calculateEditSaleTotals()" style="width:100%;"></td>
+    <td class="edit-sale-row-total" style="text-align:right; font-weight:700; color:#064e3b;">0.00</td>
+    <td style="text-align:center;"><button type="button" class="btn-del-row" onclick="this.closest('tr').remove(); calculateEditSaleTotals();">&times;</button></td>
+  `;
+  tbody.appendChild(tr);
+  calculateEditSaleTotals();
+}
+
+function addEditSaleCustomChargeRow(label = '', amt = 0) {
+  const container = document.getElementById('editSaleCustomChargesList');
+  const div = document.createElement('div');
+  div.className = 'custom-charge-row';
+  div.innerHTML = `
+    <input type="text" class="edit-sale-cc-label" placeholder="Fee Name" value="${escapeHtml(label)}">
+    <input type="number" class="edit-sale-cc-amt" placeholder="Amount" value="${amt || ''}" min="0" oninput="calculateEditSaleTotals()">
+    <button type="button" class="btn-del-row" onclick="this.parentElement.remove(); calculateEditSaleTotals();">&times;</button>
+  `;
+  container.appendChild(div);
+}
+
+function calculateEditSaleTotals() {
+  let subtotal = 0;
+  const rows = document.querySelectorAll('#editSaleItemsBody tr');
+  rows.forEach((r, idx) => {
+    const qty = parseFloat(r.querySelector('.edit-sale-qty').value) || 0;
+    const rate = parseFloat(r.querySelector('.edit-sale-rate').value) || 0;
+    const disc = parseFloat(r.querySelector('.edit-sale-disc').value) || 0;
+    const lineTotal = Math.max(0, (qty * rate) - disc);
+    subtotal += lineTotal;
+    r.querySelector('.edit-sale-row-total').textContent = lineTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+    r.children[0].textContent = idx + 1;
+  });
+
+  const transport = parseFloat(document.getElementById('editSaleTransport').value) || 0;
+  const tax = parseFloat(document.getElementById('editSaleTax').value) || 0;
+  const discount = parseFloat(document.getElementById('editSaleDiscount').value) || 0;
+
+  let customTotal = 0;
+  document.querySelectorAll('#editSaleCustomChargesList .edit-sale-cc-amt').forEach(inp => {
+    customTotal += (parseFloat(inp.value) || 0);
+  });
+
+  const grandTotal = Math.max(0, (subtotal + transport + tax + customTotal) - discount);
+  document.getElementById('editSaleSubtotalDisplay').textContent = subtotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+  document.getElementById('editSaleGrandTotalDisplay').textContent = grandTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+
+  return { subtotal, transport, tax, discount, customTotal, grandTotal };
+}
+
+async function saveEditedSaleInvoice() {
+  if (!editingSaleTxId) return;
+  const buyerId = document.getElementById('editSaleBuyerSelect').value;
+  if (!buyerId) {
+    showToast('Please select a buyer', true);
+    return;
+  }
+
+  const items = [];
+  document.querySelectorAll('#editSaleItemsBody tr').forEach(r => {
+    const desc = r.querySelector('.edit-sale-desc').value.trim();
+    const qty = parseFloat(r.querySelector('.edit-sale-qty').value) || 0;
+    const rate = parseFloat(r.querySelector('.edit-sale-rate').value) || 0;
+    const disc = parseFloat(r.querySelector('.edit-sale-disc').value) || 0;
+    if (desc && qty > 0) {
+      items.push({ desc, qty, rate, discount: disc, amount: Math.max(0, (qty * rate) - disc) });
+    }
+  });
+
+  if (!items.length) {
+    showToast('Please enter at least 1 valid line item description and quantity', true);
+    return;
+  }
+
+  const totals = calculateEditSaleTotals();
+  if (totals.grandTotal <= 0) {
+    showToast('Invoice grand total must be greater than zero', true);
+    return;
+  }
+
+  const customCharges = [];
+  document.querySelectorAll('#editSaleCustomChargesList .custom-charge-row').forEach(row => {
+    const label = row.querySelector('.edit-sale-cc-label').value.trim();
+    const amount = parseFloat(row.querySelector('.edit-sale-cc-amt').value) || 0;
+    if (label && amount > 0) {
+      customCharges.push({ label, amount });
+    }
+  });
+
+  const payload = {
+    buyer_id: buyerId,
+    date: document.getElementById('editSaleDate').value || new Date().toISOString().slice(0, 10),
+    items,
+    subtotal: totals.subtotal,
+    transport: totals.transport,
+    tax: totals.tax,
+    discount: totals.discount,
+    custom_charges: customCharges,
+    grand_total: totals.grandTotal,
+    notes: document.getElementById('editSaleNotes').value.trim()
+  };
+
+  showLoader();
+  try {
+    const res = await sbUpdate('buyer_transactions', editingSaleTxId, payload);
+    const updatedTx = (res && res.length) ? res[0] : null;
+    const idx = buyerTransactions.findIndex(t => t.id == editingSaleTxId);
+    if (idx !== -1) {
+      buyerTransactions[idx] = updatedTx || { ...buyerTransactions[idx], ...payload };
+    }
+    closeEditSaleModal();
+    renderInvoicesList();
+    renderBuyersList();
+    updateFinancialHero();
+    if (document.getElementById('ledgerBuyerSelect').value) {
+      loadBuyerLedger();
+    }
+    showToast('Sales invoice updated successfully');
+  } catch (e) {
+    console.error(e);
+    showToast('Failed to update sales invoice: ' + (e.message || 'unknown error'), true);
+  }
+  hideLoader();
 }
 
 function reprintBuyerReceipt(pmId) {
