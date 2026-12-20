@@ -226,6 +226,12 @@ a {
   border-color: var(--green-border);
 }
 
+.role-badge.repairer {
+  background: linear-gradient(135deg, #fefce8 0%, #fff1f2 100%);
+  color: var(--burgundy);
+  border-color: var(--gold);
+}
+
 /* Bottom Navigation */
 .bottom-nav {
   position: fixed;

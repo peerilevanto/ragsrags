@@ -273,6 +273,17 @@
         </div>
       </div>
 
+      <!-- Repairer / Tailor Ledger (Enabled for Repairer, Checker, Admin & Super User) -->
+      <div class="quick-card" id="repairerQuickCard" onclick="location.href='repairer.html'" style="display:none;">
+        <div class="quick-icon" style="background:var(--gold-soft);color:var(--gold-dark)">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="quick-label">Repairer Ledger</div>
+          <div class="quick-sub">Tailor pcs, QA &amp; payouts</div>
+        </div>
+      </div>
+
       <!-- Petty Cash (Enabled for Super User & Admin) -->
       <div class="quick-card" id="pettyCashQuickCard" onclick="location.href='petty_cash.html'" style="display:none;">
         <div class="quick-icon" style="background:#ecfdf5;color:#059669">
@@ -400,6 +411,12 @@ async function init() {
   if (isChecker() || isSuperUser()) {
     const ordCard = document.getElementById('ordersQuickCard');
     if (ordCard) ordCard.style.display = 'flex';
+  }
+
+  // Enable Repairer Ledger for Repairer, Final Checker, Admin & Super User
+  if (isRepairer() || isChecker()) {
+    const repCard = document.getElementById('repairerQuickCard');
+    if (repCard) repCard.style.display = 'flex';
   }
 
   // Enable Petty Cash for Super User & Admin

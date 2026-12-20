@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#4c0519">
+<title>Repairer Commission & Ledger | Rags Heaven</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ═══ LUXURY REPAIRER & COMMISSION LEDGER STYLES ═══ */
+  .rp-hero {
+    position: relative;
+    background: linear-gradient(135deg, #2d0614 0%, #5e0b24 48%, #881337 100%);
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    color: #ffffff;
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: 0 18px 38px -12px rgba(76, 5, 25, 0.5), 0 4px 12px rgba(180, 138, 60, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.32);
+  }
+  .rp-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 190px;
+    height: 190px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .rp-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, transparent, #d4af37, #fef08a, #b48a3c, transparent);
+    opacity: 0.9;
+  }
+  .rp-hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .rp-hero-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #fde68a;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rp-hero-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: #ffffff;
+  }
+  .rp-hero-select {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(253, 230, 138, 0.4);
+    color: #fff;
+    border-radius: 10px;
+    padding: 4px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    outline: none;
+    margin-top: 6px;
+  }
+  .rp-hero-select option {
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .rp-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #fef9c3;
+    white-space: nowrap;
+  }
+  .rp-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation: rpPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes rpPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.85); }
+  }
+
+  .rp-balance-wrap {
+    position: relative;
+    z-index: 1;
+    margin: 14px 0 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .rp-balance-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.74);
+  }
+  .rp-balance-num {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+    color: #fef3c7;
+    font-variant-numeric: tabular-nums;
+    margin-top: 3px;
+  }
+  .rp-balance-num.negative {
+    color: #fda4af;
+  }
+  .rp-balance-currency {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: #d4af37;
+    margin-right: 4px;
+    letter-spacing: 0.6px;
+  }
+  .rp-hero-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rp-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+  }
+  .rp-hero-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+  }
+  .rp-hero-btn.gold {
+    background: linear-gradient(135deg, #d4af37, #b48a3c);
+    border-color: #fef08a;
+    color: #2d0614;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+  }
+
+  .rp-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .rp-kpi-box {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 9px 11px;
+    backdrop-filter: blur(6px);
+  }
+  .rp-kpi-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: rgba(255, 255, 255, 0.68);
+  }
+  .rp-kpi-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rp-kpi-val.emerald { color: #6ee7b7; }
+  .rp-kpi-val.rose { color: #fda4af; }
+  .rp-kpi-val.amber { color: #fde68a; }
+
+  /* Sync notice banner */
+  .rp-sync-banner {
+    display: none;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+  .rp-sync-banner.show { display: block; }
+
+  /* Segmented Tab Bar */
+  .rp-tabs {
+    display: flex;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 3px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rp-tabs::-webkit-scrollbar { display: none; }
+  .rp-tab {
+    flex: 1;
+    min-width: 66px;
+    padding: 8px 8px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .rp-tab.active {
+    background: #ffffff;
+    color: var(--burgundy);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  .rp-tab-badge {
+    background: #be123c;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    min-width: 16px;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .rp-panel { display: none; animation: rpFade 0.25s ease; }
+  .rp-panel.active { display: block; }
+  @keyframes rpFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Filter Pills */
+  .rp-filter-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .rp-filter-row::-webkit-scrollbar { display: none; }
+  .rp-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .rp-pill.active {
+    background: var(--burgundy);
+    border-color: var(--burgundy);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(136, 19, 55, 0.25);
+  }
+
+  .rp-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rp-search {
+    flex: 1;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+    background: #ffffff;
+  }
+  .rp-search:focus {
+    border-color: var(--burgundy);
+    box-shadow: 0 0 0 2px var(--burgundy-soft);
+  }
+  .rp-mini-btn {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-main);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .rp-mini-btn:hover { background: var(--card-subtle); }
+
+  /* Luxury Card */
+  .rp-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-xs);
+  }
+  .rp-card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .rp-card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-top: -8px;
+    margin-bottom: 12px;
+  }
+
+  /* Ledger Entry Cards */
+  .rp-ledger-item {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: var(--shadow-xs);
+  }
+  .rp-ledger-item:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+  .rp-ledger-item.credit { border-left-color: #059669; }
+  .rp-ledger-item.debit { border-left-color: #be123c; background: linear-gradient(90deg, #fff1f2 0%, #ffffff 32%); }
+  .rp-ledger-item.pending { border-left-color: #d97706; background: linear-gradient(90deg, #fffbeb 0%, #ffffff 32%); }
+  .rp-ledger-item.rejected { border-left-color: #64748b; opacity: 0.85; }
+
+  .rp-ledger-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rp-ledger-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rp-ledger-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .rp-ledger-amt {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .rp-amt-num {
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rp-amt-num.credit { color: #059669; }
+  .rp-amt-num.debit { color: #be123c; }
+  .rp-amt-num.pending { color: #b45309; }
+  .rp-amt-num.rejected { color: #64748b; text-decoration: line-through; }
+  .rp-bal-after {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rp-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .rp-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: var(--text-sub);
+  }
+  .rp-cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-burgundy { background: #881337; }
+  .dot-gold { background: #b48a3c; }
+  .dot-emerald { background: #059669; }
+  .dot-blue { background: #2563eb; }
+  .dot-purple { background: #7c3aed; }
+  .dot-amber { background: #d97706; }
+
+  .rp-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .st-approved { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .st-pending { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+  .st-rejected { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  .st-payment { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; }
+
+  .rp-note-line {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed #e2e8f0;
+    line-height: 1.4;
+  }
+
+  /* Log Work Category Steppers */
+  .rp-entry-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .rp-entry-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .rp-entry-cat {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .rp-entry-rate {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-dark);
+    margin-top: 2px;
+  }
+  .rp-entry-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--green);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rp-stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .rp-step-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: var(--card-subtle);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rp-step-btn:hover { background: var(--burgundy-soft); color: var(--burgundy); }
+  .rp-qty-input {
+    width: 56px;
+    height: 30px;
+    border: none;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-main);
+    outline: none;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rp-live-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fefce8 0%, #fffbeb 100%);
+    border: 1.5px solid #facc15;
+    margin: 14px 0;
+  }
+  .rp-live-total-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #854d0e;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .rp-live-total-val {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #4c0519;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Buttons */
+  .rp-btn-primary {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #881337 0%, #5e0b24 100%);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 8px 18px -6px rgba(136, 19, 55, 0.45);
+    transition: all 0.2s ease;
+  }
+  .rp-btn-primary:hover { transform: translateY(-1px); }
+  .rp-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .rp-btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .rp-btn-approve {
+    flex: 1;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .rp-btn-adjust {
+    padding: 9px 12px;
+    border: 1px solid var(--gold-dark);
+    border-radius: 10px;
+    background: var(--gold-soft);
+    color: var(--gold-dark);
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .rp-btn-reject {
+    padding: 9px 12px;
+    border: 1px solid #fecdd3;
+    border-radius: 10px;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* Rate Cards */
+  .rp-rate-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #ffffff;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-xs);
+  }
+  .rp-rate-price {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--burgundy);
+    font-variant-numeric: tabular-nums;
+  }
+  .rp-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .rp-super-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fefce8, #fef08a);
+    border: 1px solid #eab308;
+    color: #713f12;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .rp-empty {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--muted);
+    font-size: 12.5px;
+    background: #f8fafc;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+
+  .rp-balance-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fff1f2 0%, #fefce8 100%);
+    border: 1px solid var(--burgundy-border);
+    margin-bottom: 14px;
+  }
+  .rp-pay-full-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--burgundy);
+    background: #ffffff;
+    color: var(--burgundy);
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Field spacing inside page cards */
+  .rp-field { margin-bottom: 11px; }
+  .rp-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .rp-field input, .rp-field select, .rp-field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: #ffffff;
+    outline: none;
+  }
+  .rp-field input:focus, .rp-field select:focus, .rp-field textarea:focus {
+    border-color: var(--burgundy);
+    box-shadow: 0 0 0 2px var(--burgundy-soft);
+  }
+  .rp-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Printable Statement Overlay */
+  .rp-print-sheet { display: none; }
+  @media print {
+    body * { visibility: hidden !important; }
+    #rpPrintSheet, #rpPrintSheet * { visibility: visible !important; }
+    #rpPrintSheet {
+      display: block !important;
+      position: absolute !important;
+      left: 0; top: 0; width: 100%;
+      background: #fff !important;
+      color: #0f172a !important;
+      padding: 24px !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- Topbar -->
+  <div class="topbar">
+    <img src="logo.png" class="topbar-logo" alt="Rags Heaven" onerror="this.src='favicon.png'">
+    <div class="topbar-title">Repairer Ledger</div>
+    <div id="roleBadge" class="role-badge">Repairer</div>
+  </div>
+
+  <div class="content">
+    <!-- Schema notice if Supabase tables not yet created -->
+    <div id="rpSyncBanner" class="rp-sync-banner"></div>
+
+    <!-- Luxury Executive Balance Hero -->
+    <div class="rp-hero">
+      <div class="rp-hero-top">
+        <div>
+          <div class="rp-hero-eyebrow">
+            <span>&#10022;</span>
+            <span>Tailor Piece-Rate Commission Account</span>
+          </div>
+          <div class="rp-hero-name" id="heroRepairerName">Irshad</div>
+          <select id="repairerPicker" class="rp-hero-select" style="display:none;" onchange="changeSelectedRepairer(this.value)"></select>
+        </div>
+        <div class="rp-live-pill">
+          <span class="rp-live-dot"></span>
+          <span>Live Ledger</span>
+        </div>
+      </div>
+
+      <div class="rp-balance-wrap">
+        <div>
+          <div class="rp-balance-label">Overall Balance Payable</div>
+          <div class="rp-balance-num" id="heroBalance">
+            <span class="rp-balance-currency">PKR</span>0
+          </div>
+        </div>
+        <div class="rp-hero-actions">
+          <button type="button" class="rp-hero-btn" onclick="printStatement()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Statement</span>
+          </button>
+          <button type="button" class="rp-hero-btn gold" id="heroQuickAction" onclick="switchTab('log')">+ Log Work</button>
+        </div>
+      </div>
+
+      <div class="rp-kpi-grid">
+        <div class="rp-kpi-box">
+          <div class="rp-kpi-label">Approved Earned</div>
+          <div class="rp-kpi-val emerald" id="kpiEarned">PKR 0</div>
+        </div>
+        <div class="rp-kpi-box">
+          <div class="rp-kpi-label">Paid Out</div>
+          <div class="rp-kpi-val rose" id="kpiPaid">PKR 0</div>
+        </div>
+        <div class="rp-kpi-box">
+          <div class="rp-kpi-label">Pending QA</div>
+          <div class="rp-kpi-val amber" id="kpiPending">PKR 0</div>
+        </div>
+        <div class="rp-kpi-box">
+          <div class="rp-kpi-label">Approved Pieces</div>
+          <div class="rp-kpi-val" id="kpiPcs">0 pcs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role-Aware Segmented Tabs -->
+    <div class="rp-tabs" id="rpTabsBar">
+      <button type="button" class="rp-tab active" data-tab="ledger" onclick="switchTab('ledger')">Ledger</button>
+      <button type="button" class="rp-tab" data-tab="log" id="tabBtnLog" onclick="switchTab('log')">Log Work</button>
+      <button type="button" class="rp-tab" data-tab="check" id="tabBtnCheck" onclick="switchTab('check')">
+        <span>Final Check</span>
+        <span class="rp-tab-badge" id="pendingBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="rp-tab" data-tab="payments" id="tabBtnPay" onclick="switchTab('payments')">Payments</button>
+      <button type="button" class="rp-tab" data-tab="rates" onclick="switchTab('rates')">Rates</button>
+    </div>
+
+    <!-- ═══ TAB 1: LUXURY STATEMENT LEDGER ═══ -->
+    <div class="rp-panel active" id="panel-ledger">
+      <div class="rp-filter-row" id="ledgerFilters">
+        <button type="button" class="rp-pill active" data-filter="all" onclick="setLedgerFilter('all')">All Activity</button>
+        <button type="button" class="rp-pill" data-filter="Approved" onclick="setLedgerFilter('Approved')">Approved Work</button>
+        <button type="button" class="rp-pill" data-filter="payment" onclick="setLedgerFilter('payment')">Payments</button>
+        <button type="button" class="rp-pill" data-filter="Pending Review" onclick="setLedgerFilter('Pending Review')">Pending QA</button>
+        <button type="button" class="rp-pill" data-filter="Rejected" onclick="setLedgerFilter('Rejected')">Rejected</button>
+      </div>
+
+      <div class="rp-toolbar">
+        <input type="text" class="rp-search" id="ledgerSearch" placeholder="Search ref #, category, or notes..." oninput="renderLedger()">
+        <button type="button" class="rp-mini-btn" onclick="exportLedgerCSV()">CSV</button>
+      </div>
+
+      <div id="ledgerList"></div>
+    </div>
+
+    <!-- ═══ TAB 2: DAILY REPAIR WORK ENTRY ═══ -->
+    <div class="rp-panel" id="panel-log">
+      <div class="rp-card">
+        <div class="rp-card-title">
+          <span>Daily Repair Submission</span>
+          <span class="rp-status-pill st-pending">Sent to Final Checker</span>
+        </div>
+        <div class="rp-card-sub">Enter today's repaired pieces. Values are added to your ledger balance once approved by the Final Checker.</div>
+
+        <form id="logWorkForm" onsubmit="submitRepairEntry(event)">
+          <div class="rp-grid-2">
+            <div class="rp-field">
+              <label for="entryDate">Work Date *</label>
+              <input type="date" id="entryDate" required>
+            </div>
+            <div class="rp-field">
+              <label for="entryRepairer">Repairer</label>
+              <input type="text" id="entryRepairer" readonly style="background:#f8fafc;font-weight:700;">
+            </div>
+          </div>
+
+          <div id="entryCategoryRows"></div>
+
+          <div class="rp-live-total">
+            <div>
+              <div class="rp-live-total-label">Submission Estimate</div>
+              <div style="font-size:11.5px;font-weight:700;color:#713f12;margin-top:2px;" id="entryTotalPcsLabel">0 pieces selected</div>
+            </div>
+            <div class="rp-live-total-val" id="entryTotalAmtLabel">PKR 0</div>
+          </div>
+
+          <div class="rp-field">
+            <label for="entryNotes">Notes / Remarks (optional)</label>
+            <textarea id="entryNotes" rows="2" placeholder="e.g. Zipper replacement, cuffs stitching, buttons fixed..."></textarea>
+          </div>
+
+          <button type="submit" class="rp-btn-primary" id="submitEntryBtn">Submit to Final Checker</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══ TAB 3: FINAL CHECKER APPROVAL QUEUE ═══ -->
+    <div class="rp-panel" id="panel-check">
+      <div class="rp-card" style="background:linear-gradient(135deg,#fffbeb,#ffffff);border-color:#fde68a;">
+        <div class="rp-card-title" style="margin-bottom:4px;">
+          <span>Final Checker Verification Desk</span>
+          <span class="chip amber" id="checkerQueueCount">0 Pending</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-sub);">Inspect submitted repair pieces. Approving credits the exact PKR value to the repairer's overall balance.</div>
+      </div>
+
+      <div id="checkerQueueList"></div>
+
+      <div class="sec-head" style="margin-top:18px;">
+        <div class="sec-title">Recently Verified</div>
+      </div>
+      <div id="checkerHistoryList"></div>
+    </div>
+
+    <!-- ═══ TAB 4: SUPERVISOR PAYMENTS ═══ -->
+    <div class="rp-panel" id="panel-payments">
+      <div class="rp-card">
+        <div class="rp-card-title">
+          <span>Record Supervisor Payout</span>
+          <span class="rp-status-pill st-payment">Deducts Balance</span>
+        </div>
+
+        <div class="rp-balance-strip">
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Current Payable Balance</div>
+            <div style="font-size:18px;font-weight:800;color:var(--burgundy);font-variant-numeric:tabular-nums;" id="payBalanceReadout">PKR 0</div>
+          </div>
+          <button type="button" class="rp-pay-full-btn" onclick="fillFullBalance()">Pay Full</button>
+        </div>
+
+        <form id="paymentForm" onsubmit="submitPayment(event)">
+          <div class="rp-grid-2">
+            <div class="rp-field">
+              <label for="payAmount">Amount (PKR) *</label>
+              <input type="number" id="payAmount" min="1" step="1" placeholder="e.g. 2000" required>
+            </div>
+            <div class="rp-field">
+              <label for="payDate">Payment Date *</label>
+              <input type="date" id="payDate" required>
+            </div>
+          </div>
+
+          <div class="rp-grid-2">
+            <div class="rp-field">
+              <label for="payMethod">Payment Method</label>
+              <select id="payMethod">
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="JazzCash">JazzCash</option>
+                <option value="EasyPaisa">EasyPaisa</option>
+              </select>
+            </div>
+            <div class="rp-field">
+              <label for="payRef">Receipt / Ref #</label>
+              <input type="text" id="payRef" placeholder="Auto if empty">
+            </div>
+          </div>
+
+          <div class="rp-field">
+            <label for="payNotes">Notes / Paid By Remarks</label>
+            <input type="text" id="payNotes" placeholder="e.g. Weekly cash advance / settlement">
+          </div>
+
+          <button type="submit" class="rp-btn-primary" id="submitPayBtn">Record Payment &amp; Deduct from Balance</button>
+        </form>
+      </div>
+
+      <div class="sec-head" style="margin-top:16px;">
+        <div class="sec-title">Payment History</div>
+      </div>
+      <div id="paymentHistoryList"></div>
+    </div>
+
+    <!-- ═══ TAB 5: REPAIR CATEGORIES & RATES ═══ -->
+    <div class="rp-panel" id="panel-rates">
+      <div class="rp-card">
+        <div class="rp-card-title">
+          <span>Repair Rate Card</span>
+          <span id="ratesAccessBadge"></span>
+        </div>
+        <div class="rp-card-sub" id="ratesSubText">Current per-piece commission rates in PKR. Historical approved entries keep the rate locked at the time of work.</div>
+
+        <div id="ratesList"></div>
+
+        <button type="button" class="rp-btn-primary" id="addCatBtn" style="display:none;margin-top:8px;" onclick="openCategoryModal()">
+          + Add New Repair Category
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: SUPER USER ADD / EDIT CATEGORY ═══ -->
+<div class="modal-overlay" id="catModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;" id="catModalTitle">Add Repair Category</h3>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Super User only. Rate changes apply to new submissions only.</p>
+    <form id="catForm" onsubmit="saveCategory(event)">
+      <input type="hidden" id="catEditId">
+      <div class="rp-field">
+        <label for="catName">Category Name *</label>
+        <input type="text" id="catName" placeholder="e.g. Winter Coat, Denim Zipper" required>
+      </div>
+      <div class="rp-grid-2">
+        <div class="rp-field">
+          <label for="catRate">Rate per Piece (PKR) *</label>
+          <input type="number" id="catRate" min="0" step="1" placeholder="e.g. 50" required>
+        </div>
+        <div class="rp-field">
+          <label for="catColor">Accent Color</label>
+          <select id="catColor">
+            <option value="burgundy">Burgundy</option>
+            <option value="gold">Gold</option>
+            <option value="emerald">Emerald</option>
+            <option value="blue">Blue</option>
+            <option value="purple">Purple</option>
+            <option value="amber">Amber</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+        <input type="checkbox" id="catActive" checked style="width:16px;height:16px;">
+        <label for="catActive" style="font-size:12.5px;font-weight:600;color:var(--text-main);">Active (visible for daily entries)</label>
+      </div>
+      <button type="submit" class="rp-btn-primary">Save Category</button>
+      <button type="button" class="btn-cancel" style="margin-top:8px;width:100%;" onclick="closeModal('catModal')">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ MODAL: FINAL CHECKER INSPECT & ADJUST ═══ -->
+<div class="modal-overlay" id="checkModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Inspect &amp; Approve Entry</h3>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:12px;" id="checkModalSub"></p>
+    <form id="checkForm" onsubmit="confirmAdjustApprove(event)">
+      <input type="hidden" id="checkEntryId">
+      <div id="checkAdjustRows"></div>
+      <div class="rp-live-total" style="margin:10px 0;">
+        <div>
+          <div class="rp-live-total-label">Approved Credit Amount</div>
+          <div style="font-size:11px;font-weight:700;color:#713f12;" id="checkAdjPcsLabel">0 pcs approved</div>
+        </div>
+        <div class="rp-live-total-val" id="checkAdjAmtLabel">PKR 0</div>
+      </div>
+      <div class="rp-field">
+        <label for="checkNotes">Checker Remarks</label>
+        <textarea id="checkNotes" rows="2" placeholder="Optional QA notes or reason for piece adjustment..."></textarea>
+      </div>
+      <button type="submit" class="rp-btn-approve" style="width:100%;padding:12px;">Approve &amp; Add to Balance</button>
+      <button type="button" class="btn-cancel" style="margin-top:8px;width:100%;" onclick="closeModal('checkModal')">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ PRINTABLE LUXURY STATEMENT ═══ -->
+<div id="rpPrintSheet" class="rp-print-sheet"></div>
+
+<script src="shared.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// RAGS HEAVEN — Repairer Commission & Luxury Ledger Engine
+// ═══════════════════════════════════════════════════════════════════
+
+if (!requireAuth(['repairer', 'checker', 'admin', 'super_user', 'special'])) {
+  throw new Error('Unauthorized');
+}
+
+const currentUser = getCurrentUser();
+const currentRole = getRole();
+const isSU = isSuperUser();
+const isAdminOrSU = isSU || currentRole === 'admin';
+const canCheck = isChecker();
+const canLogWork = isRepairer();
+const canRecordPayment = isAdminOrSU;
+
+let repairCategories = [];
+let repairEntries = [];
+let repairPayments = [];
+let repairerUsers = [];
+let selectedRepairerId = '';
+let selectedRepairerName = 'Irshad';
+let currentTab = 'ledger';
+let currentLedgerFilter = 'all';
+let usingLocalFallback = false;
+
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const fmtPKR = (n) => 'PKR ' + Math.round(Number(n) || 0).toLocaleString('en-PK');
+const fmtNum = (n) => Math.round(Number(n) || 0).toLocaleString('en-PK');
+const fmtDate = (d) => {
+  if (!d) return '—';
+  const dt = new Date(d.length === 10 ? d + 'T00:00:00' : d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+const makeRef = (prefix) => {
+  const d = new Date();
+  const ym = String(d.getFullYear()).slice(-2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const rnd = Math.floor(100 + Math.random() * 900);
+  return `${prefix}-${ym}-${rnd}`;
+};
+
+// Safe write helper: tries Supabase first, falls back to localStorage if table not created yet
+async function safeWrite(table, op, data, id) {
+  try {
+    if (op === 'insert') {
+      const res = await sbInsert(table, data);
+      return Array.isArray(res) ? res[0] : (res || data);
+    }
+    if (op === 'update') {
+      const res = await sbUpdate(table, id, data);
+      return Array.isArray(res) ? res[0] : (res || data);
+    }
+    if (op === 'delete') {
+      return await sbDelete(table, id);
+    }
+  } catch (err) {
+    const msg = String(err.message || '');
+    const tableMissing = /does not exist|Could not find the table|PGRST205|404/i.test(msg);
+    if (!tableMissing) throw err;
+
+    usingLocalFallback = true;
+    showSyncBanner();
+
+    const list = getLocalTable(table);
+    if (op === 'insert') {
+      const row = Object.assign({}, data, {
+        id: data.id || (table + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+        created_at: data.created_at || new Date().toISOString()
+      });
+      list.unshift(row);
+      saveLocalTable(table, list);
+      return row;
+    }
+    if (op === 'update') {
+      const idx = list.findIndex(x => x.id == id);
+      if (idx !== -1) {
+        list[idx] = Object.assign({}, list[idx], data, { updated_at: new Date().toISOString() });
+        saveLocalTable(table, list);
+        return list[idx];
+      }
+      return null;
+    }
+    if (op === 'delete') {
+      saveLocalTable(table, list.filter(x => x.id != id));
+      return true;
+    }
+  }
+}
+
+function showSyncBanner() {
+  const b = document.getElementById('rpSyncBanner');
+  if (!b) return;
+  if (isAdminOrSU) {
+    b.innerHTML = '<strong>Cloud Setup Pending:</strong> Saved locally on this device. To sync across all phones, run <code>repairer_schema.sql</code> in your Supabase SQL Editor.';
+    b.classList.add('show');
+  }
+}
+
+function setupRoleUI() {
+  initRole('repairer');
+
+  // Hide unauthorized tabs
+  if (!canLogWork) document.getElementById('tabBtnLog').style.display = 'none';
+  if (!canCheck) document.getElementById('tabBtnCheck').style.display = 'none';
+  if (!canRecordPayment) document.getElementById('tabBtnPay').style.display = 'none';
+
+  // Hero quick CTA based on role
+  const heroAction = document.getElementById('heroQuickAction');
+  if (currentRole === 'checker') {
+    heroAction.textContent = 'Review Queue';
+    heroAction.onclick = () => switchTab('check');
+  } else if (canLogWork) {
+    heroAction.textContent = '+ Log Work';
+    heroAction.onclick = () => switchTab('log');
+  } else {
+    heroAction.style.display = 'none';
+  }
+
+  // Rates tab permissions badge (SUPER USER ONLY)
+  const badge = document.getElementById('ratesAccessBadge');
+  const addBtn = document.getElementById('addCatBtn');
+  if (isSU) {
+    badge.innerHTML = '<span class="rp-super-badge">&#9733; Super User Control</span>';
+    addBtn.style.display = 'block';
+  } else {
+    badge.innerHTML = '<span class="rp-lock-badge">&#128274; Read Only</span>';
+    addBtn.style.display = 'none';
+  }
+
+  // Default dates
+  document.getElementById('entryDate').value = todayStr();
+  document.getElementById('payDate').value = todayStr();
+
+  // Default landing tab per role
+  if (currentRole === 'checker') {
+    switchTab('check');
+  } else if (currentRole === 'repairer') {
+    switchTab('ledger');
+  }
+}
+
+function resolveRepairerUsers() {
+  const all = getUsers();
+  let list = all.filter(u => u.role === 'repairer');
+  if (list.length === 0) {
+    list = [{ id: 'u_repairer_irshad', name: 'Irshad', username: 'irshad', role: 'repairer' }];
+  }
+  repairerUsers = list;
+
+  if (currentRole === 'repairer' && currentUser) {
+    selectedRepairerId = currentUser.id;
+    selectedRepairerName = currentUser.name || 'Irshad';
+  } else {
+    if (!selectedRepairerId || !list.some(u => u.id === selectedRepairerId)) {
+      selectedRepairerId = list[0].id;
+      selectedRepairerName = list[0].name;
+    }
+  }
+
+  const picker = document.getElementById('repairerPicker');
+  if (list.length > 1 && currentRole !== 'repairer') {
+    picker.style.display = 'inline-block';
+    picker.innerHTML = list.map(u => `<option value="${escapeHtml(u.id)}" ${u.id === selectedRepairerId ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('');
+  } else {
+    picker.style.display = 'none';
+  }
+
+  document.getElementById('heroRepairerName').textContent = selectedRepairerName;
+  document.getElementById('entryRepairer').value = selectedRepairerName;
+}
+
+function changeSelectedRepairer(id) {
+  const u = repairerUsers.find(x => x.id === id);
+  if (!u) return;
+  selectedRepairerId = u.id;
+  selectedRepairerName = u.name;
+  document.getElementById('heroRepairerName').textContent = selectedRepairerName;
+  document.getElementById('entryRepairer').value = selectedRepairerName;
+  renderAll();
+}
+
+async function loadAllData() {
+  showLoader();
+  try {
+    const [cats, entries, payments] = await Promise.all([
+      sbGet('repair_categories'),
+      sbGet('repair_entries'),
+      sbGet('repair_payments')
+    ]);
+
+    repairCategories = (Array.isArray(cats) && cats.length ? cats : getLocalTable('repair_categories'))
+      .sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99));
+    repairEntries = Array.isArray(entries) ? entries : [];
+    repairPayments = Array.isArray(payments) ? payments : [];
+  } catch (e) {
+    console.warn('Repairer load fallback:', e);
+    repairCategories = getLocalTable('repair_categories');
+    repairEntries = getLocalTable('repair_entries');
+    repairPayments = getLocalTable('repair_payments');
+  } finally {
+    hideLoader();
+  }
+  resolveRepairerUsers();
+  renderAll();
+}
+
+function getScopedEntries() {
+  return repairEntries.filter(e =>
+    e.repairer_id === selectedRepairerId ||
+    (e.repairer_name && e.repairer_name.toLowerCase() === selectedRepairerName.toLowerCase())
+  );
+}
+
+function getScopedPayments() {
+  return repairPayments.filter(p =>
+    p.repairer_id === selectedRepairerId ||
+    (p.repairer_name && p.repairer_name.toLowerCase() === selectedRepairerName.toLowerCase())
+  );
+}
+
+function computeSummary() {
+  const entries = getScopedEntries();
+  const payments = getScopedPayments();
+
+  let approvedEarned = 0;
+  let approvedPcs = 0;
+  let pendingAmt = 0;
+  let pendingCount = 0;
+
+  entries.forEach(e => {
+    if (e.status === 'Approved') {
+      approvedEarned += Number(e.approved_amount != null ? e.approved_amount : e.total_amount) || 0;
+      approvedPcs += Number(e.approved_pcs != null ? e.approved_pcs : e.total_pcs) || 0;
+    } else if (e.status === 'Pending Review') {
+      pendingAmt += Number(e.total_amount) || 0;
+      pendingCount++;
+    }
+  });
+
+  const totalPaid = payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+  const balance = approvedEarned - totalPaid;
+
+  return { approvedEarned, approvedPcs, pendingAmt, pendingCount, totalPaid, balance };
+}
+
+function renderAll() {
+  renderHero();
+  renderEntryFormCategories();
+  renderLedger();
+  renderCheckerQueue();
+  renderPayments();
+  renderRates();
+}
+
+function renderHero() {
+  const s = computeSummary();
+  const balEl = document.getElementById('heroBalance');
+  const sign = s.balance < 0 ? '−' : '';
+  balEl.innerHTML = `<span class="rp-balance-currency">PKR</span>${sign}${fmtNum(Math.abs(s.balance))}`;
+  balEl.classList.toggle('negative', s.balance < 0);
+
+  document.getElementById('kpiEarned').textContent = fmtPKR(s.approvedEarned);
+  document.getElementById('kpiPaid').textContent = fmtPKR(s.totalPaid);
+  document.getElementById('kpiPending').textContent = fmtPKR(s.pendingAmt);
+  document.getElementById('kpiPcs').textContent = fmtNum(s.approvedPcs) + ' pcs';
+  document.getElementById('payBalanceReadout').textContent = fmtPKR(Math.max(0, s.balance));
+
+  const allPending = repairEntries.filter(e => e.status === 'Pending Review').length;
+  const badge = document.getElementById('pendingBadge');
+  if (badge) {
+    badge.textContent = allPending;
+    badge.style.display = allPending > 0 ? 'inline-block' : 'none';
+  }
+  const qCount = document.getElementById('checkerQueueCount');
+  if (qCount) qCount.textContent = `${allPending} Pending`;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.rp-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+  document.querySelectorAll('.rp-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+}
+
+function setLedgerFilter(filter) {
+  currentLedgerFilter = filter;
+  document.querySelectorAll('#ledgerFilters .rp-pill').forEach(p => p.classList.toggle('active', p.dataset.filter === filter));
+  renderLedger();
+}
+
+// ── Build Chronological Statement with Running Balance ──
+function buildLedgerEvents() {
+  const entries = getScopedEntries().map(e => ({
+    kind: 'entry',
+    id: e.id,
+    date: e.entry_date || (e.created_at || '').slice(0, 10),
+    created_at: e.created_at || '',
+    ref_no: e.ref_no || 'REP',
+    status: e.status,
+    raw: e
+  }));
+
+  const payments = getScopedPayments().map(p => ({
+    kind: 'payment',
+    id: p.id,
+    date: p.payment_date || (p.created_at || '').slice(0, 10),
+    created_at: p.created_at || '',
+    ref_no: p.receipt_no || 'PAY',
+    status: 'payment',
+    raw: p
+  }));
+
+  // Oldest first to compute exact running balance
+  const combined = [...entries, ...payments].sort((a, b) => {
+    const dc = (a.date || '').localeCompare(b.date || '');
+    if (dc !== 0) return dc;
+    return (a.created_at || '').localeCompare(b.created_at || '');
+  });
+
+  let running = 0;
+  combined.forEach(ev => {
+    if (ev.kind === 'entry' && ev.status === 'Approved') {
+      running += Number(ev.raw.approved_amount != null ? ev.raw.approved_amount : ev.raw.total_amount) || 0;
+      ev.runningBalance = running;
+    } else if (ev.kind === 'payment') {
+      running -= Number(ev.raw.amount) || 0;
+      ev.runningBalance = running;
+    } else {
+      ev.runningBalance = null;
+    }
+  });
+
+  // Display newest first
+  return combined.reverse();
+}
+
+function renderBreakdownChips(breakdown) {
+  let list = breakdown;
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch (e) { list = []; }
+  }
+  if (!Array.isArray(list) || !list.length) return '';
+  return list.filter(i => (Number(i.pcs) || 0) > 0).map(i => {
+    const amt = (Number(i.pcs) || 0) * (Number(i.rate_pkr) || 0);
+    const dotClass = 'dot-' + (i.color || 'burgundy');
+    return `<span class="rp-cat-chip"><span class="rp-cat-dot ${dotClass}"></span>${escapeHtml(i.name)}: ${i.pcs} &times; ${i.rate_pkr} = ${fmtNum(amt)}</span>`;
+  }).join('');
+}
+
+function renderLedger() {
+  const host = document.getElementById('ledgerList');
+  const q = (document.getElementById('ledgerSearch').value || '').toLowerCase().trim();
+  let events = buildLedgerEvents();
+
+  if (currentLedgerFilter !== 'all') {
+    events = events.filter(ev => ev.status === currentLedgerFilter);
+  }
+  if (q) {
+    events = events.filter(ev => {
+      const hay = JSON.stringify(ev.raw).toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  if (!events.length) {
+    host.innerHTML = `<div class="rp-empty">No ledger records found for this filter.<br>Daily work entries and supervisor payouts will appear here with running balance.</div>`;
+    return;
+  }
+
+  host.innerHTML = events.map(ev => {
+    if (ev.kind === 'payment') {
+      const p = ev.raw;
+      return `
+        <div class="rp-ledger-item debit">
+          <div class="rp-ledger-head">
+            <div>
+              <div class="rp-ledger-title">
+                <span class="rp-status-pill st-payment">Payment Out</span>
+                <span>${escapeHtml(p.receipt_no || 'PAY')}</span>
+              </div>
+              <div class="rp-ledger-meta">${fmtDate(ev.date)} &bull; ${escapeHtml(p.payment_method || 'Cash')}${p.paid_by ? ' &bull; By ' + escapeHtml(p.paid_by) : ''}</div>
+            </div>
+            <div class="rp-ledger-amt">
+              <div class="rp-amt-num debit">&minus; ${fmtPKR(p.amount)}</div>
+              <div class="rp-bal-after">Bal: ${fmtPKR(ev.runningBalance)}</div>
+            </div>
+          </div>
+          ${p.notes ? `<div class="rp-note-line">${escapeHtml(p.notes)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    const e = ev.raw;
+    const isApproved = e.status === 'Approved';
+    const isPending = e.status === 'Pending Review';
+    const cls = isApproved ? 'credit' : (isPending ? 'pending' : 'rejected');
+    const stCls = isApproved ? 'st-approved' : (isPending ? 'st-pending' : 'st-rejected');
+    const amt = isApproved ? (e.approved_amount != null ? e.approved_amount : e.total_amount) : e.total_amount;
+    const sign = isApproved ? '+ ' : '';
+    const bd = isApproved && Array.isArray(e.approved_breakdown) && e.approved_breakdown.length ? e.approved_breakdown : e.items_breakdown;
+    const pcs = isApproved ? (e.approved_pcs != null ? e.approved_pcs : e.total_pcs) : e.total_pcs;
+
+    return `
+      <div class="rp-ledger-item ${cls}">
+        <div class="rp-ledger-head">
+          <div>
+            <div class="rp-ledger-title">
+              <span class="rp-status-pill ${stCls}">${escapeHtml(e.status)}</span>
+              <span>${escapeHtml(e.ref_no || 'REP')}</span>
+            </div>
+            <div class="rp-ledger-meta">
+              ${fmtDate(ev.date)} &bull; ${fmtNum(pcs)} pcs
+              ${e.checker_name ? ' &bull; Verified: ' + escapeHtml(e.checker_name) : ''}
+            </div>
+          </div>
+          <div class="rp-ledger-amt">
+            <div class="rp-amt-num ${cls}">${sign}${fmtPKR(amt)}</div>
+            <div class="rp-bal-after">${isApproved ? 'Bal: ' + fmtPKR(ev.runningBalance) : 'Not in balance'}</div>
+          </div>
+        </div>
+        <div class="rp-chips-wrap">${renderBreakdownChips(bd)}</div>
+        ${(e.notes || e.checker_notes) ? `<div class="rp-note-line">${e.notes ? '<strong>Work:</strong> ' + escapeHtml(e.notes) : ''}${e.notes && e.checker_notes ? ' &bull; ' : ''}${e.checker_notes ? '<strong>Checker:</strong> ' + escapeHtml(e.checker_notes) : ''}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Log Work Form ──
+function renderEntryFormCategories() {
+  const host = document.getElementById('entryCategoryRows');
+  const active = repairCategories.filter(c => c.active !== false);
+  if (!active.length) {
+    host.innerHTML = `<div class="rp-empty">No active repair categories. Ask Super User to add one in the Rates tab.</div>`;
+    return;
+  }
+
+  host.innerHTML = active.map(cat => {
+    const dotClass = 'dot-' + (cat.color || 'burgundy');
+    return `
+      <div class="rp-entry-row" data-cat-id="${escapeHtml(cat.id)}">
+        <div class="rp-entry-info">
+          <div class="rp-entry-cat">
+            <span class="rp-cat-dot ${dotClass}"></span>
+            <span>${escapeHtml(cat.name)}</span>
+          </div>
+          <div class="rp-entry-rate">PKR ${fmtNum(cat.rate_pkr)} per piece</div>
+          <div class="rp-entry-sub" id="sub_${escapeHtml(cat.id)}">PKR 0</div>
+        </div>
+        <div class="rp-stepper">
+          <button type="button" class="rp-step-btn" onclick="stepQty('${escapeHtml(cat.id)}', -1)">&minus;</button>
+          <input type="number" class="rp-qty-input" id="qty_${escapeHtml(cat.id)}" min="0" value="0" oninput="recalcEntryTotal()">
+          <button type="button" class="rp-step-btn" onclick="stepQty('${escapeHtml(cat.id)}', 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  recalcEntryTotal();
+}
+
+function stepQty(catId, delta) {
+  const inp = document.getElementById('qty_' + catId);
+  if (!inp) return;
+  const v = Math.max(0, (parseInt(inp.value) || 0) + delta);
+  inp.value = v;
+  recalcEntryTotal();
+}
+
+function recalcEntryTotal() {
+  const active = repairCategories.filter(c => c.active !== false);
+  let totalPcs = 0;
+  let totalAmt = 0;
+
+  active.forEach(cat => {
+    const inp = document.getElementById('qty_' + cat.id);
+    const pcs = inp ? Math.max(0, parseInt(inp.value) || 0) : 0;
+    const sub = pcs * (Number(cat.rate_pkr) || 0);
+    totalPcs += pcs;
+    totalAmt += sub;
+    const subEl = document.getElementById('sub_' + cat.id);
+    if (subEl) subEl.textContent = fmtPKR(sub);
+  });
+
+  document.getElementById('entryTotalPcsLabel').textContent = `${fmtNum(totalPcs)} piece${totalPcs === 1 ? '' : 's'} selected`;
+  document.getElementById('entryTotalAmtLabel').textContent = fmtPKR(totalAmt);
+}
+
+async function submitRepairEntry(e) {
+  e.preventDefault();
+  const active = repairCategories.filter(c => c.active !== false);
+  const breakdown = [];
+  let totalPcs = 0;
+  let totalAmt = 0;
+
+  active.forEach(cat => {
+    const inp = document.getElementById('qty_' + cat.id);
+    const pcs = inp ? Math.max(0, parseInt(inp.value) || 0) : 0;
+    if (pcs > 0) {
+      const rate = Number(cat.rate_pkr) || 0;
+      breakdown.push({
+        id: cat.id,
+        name: cat.name,
+        rate_pkr: rate,
+        color: cat.color || 'burgundy',
+        pcs,
+        subtotal: pcs * rate
+      });
+      totalPcs += pcs;
+      totalAmt += pcs * rate;
+    }
+  });
+
+  if (totalPcs === 0) {
+    showToast('Please enter at least 1 piece repaired', true);
+    return;
+  }
+
+  const btn = document.getElementById('submitEntryBtn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  try {
+    const payload = {
+      ref_no: makeRef('REP'),
+      repairer_id: selectedRepairerId,
+      repairer_name: selectedRepairerName,
+      entry_date: document.getElementById('entryDate').value || todayStr(),
+      items_breakdown: breakdown,
+      total_pcs: totalPcs,
+      total_amount: totalAmt,
+      status: 'Pending Review',
+      notes: (document.getElementById('entryNotes').value || '').trim(),
+      created_at: new Date().toISOString()
+    };
+
+    const saved = await safeWrite('repair_entries', 'insert', payload);
+    repairEntries.unshift(saved || payload);
+    document.getElementById('entryNotes').value = '';
+    active.forEach(cat => {
+      const inp = document.getElementById('qty_' + cat.id);
+      if (inp) inp.value = 0;
+    });
+    recalcEntryTotal();
+    renderAll();
+    showToast(`Submitted ${totalPcs} pcs (${fmtPKR(totalAmt)}) to Final Checker`);
+    switchTab('ledger');
+  } catch (err) {
+    showToast('Error submitting entry: ' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit to Final Checker';
+  }
+}
+
+// ── Final Checker Queue ──
+function renderCheckerQueue() {
+  const qHost = document.getElementById('checkerQueueList');
+  const hHost = document.getElementById('checkerHistoryList');
+  if (!qHost || !hHost) return;
+
+  const pending = repairEntries.filter(e => e.status === 'Pending Review');
+  const reviewed = repairEntries.filter(e => e.status !== 'Pending Review').slice(0, 12);
+
+  if (!pending.length) {
+    qHost.innerHTML = `<div class="rp-empty">&#10003; All caught up! No pending repair submissions awaiting approval.</div>`;
+  } else {
+    qHost.innerHTML = pending.map(e => `
+      <div class="rp-ledger-item pending">
+        <div class="rp-ledger-head">
+          <div>
+            <div class="rp-ledger-title">
+              <span>${escapeHtml(e.repairer_name)}</span>
+              <span class="rp-status-pill st-pending">${escapeHtml(e.ref_no || 'REP')}</span>
+            </div>
+            <div class="rp-ledger-meta">${fmtDate(e.entry_date)} &bull; ${fmtNum(e.total_pcs)} pcs submitted</div>
+          </div>
+          <div class="rp-ledger-amt">
+            <div class="rp-amt-num pending">${fmtPKR(e.total_amount)}</div>
+          </div>
+        </div>
+        <div class="rp-chips-wrap">${renderBreakdownChips(e.items_breakdown)}</div>
+        ${e.notes ? `<div class="rp-note-line"><strong>Notes:</strong> ${escapeHtml(e.notes)}</div>` : ''}
+        <div class="rp-btn-row">
+          <button type="button" class="rp-btn-approve" onclick="quickApproveEntry('${escapeHtml(e.id)}')">&#10003; Approve</button>
+          <button type="button" class="rp-btn-adjust" onclick="openCheckModal('${escapeHtml(e.id)}')">Adjust</button>
+          <button type="button" class="rp-btn-reject" onclick="rejectEntry('${escapeHtml(e.id)}')">Reject</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  if (!reviewed.length) {
+    hHost.innerHTML = `<div class="rp-empty">No verified repair entries yet.</div>`;
+  } else {
+    hHost.innerHTML = reviewed.map(e => {
+      const ok = e.status === 'Approved';
+      return `
+        <div class="rp-ledger-item ${ok ? 'credit' : 'rejected'}">
+          <div class="rp-ledger-head">
+            <div>
+              <div class="rp-ledger-title">
+                <span class="rp-status-pill ${ok ? 'st-approved' : 'st-rejected'}">${escapeHtml(e.status)}</span>
+                <span>${escapeHtml(e.repairer_name)} &bull; ${escapeHtml(e.ref_no || '')}</span>
+              </div>
+              <div class="rp-ledger-meta">${fmtDate(e.entry_date)} &bull; By ${escapeHtml(e.checker_name || 'Checker')}</div>
+            </div>
+            <div class="rp-ledger-amt">
+              <div class="rp-amt-num ${ok ? 'credit' : 'rejected'}">${fmtPKR(ok ? (e.approved_amount != null ? e.approved_amount : e.total_amount) : e.total_amount)}</div>
+            </div>
+          </div>
+          ${e.checker_notes ? `<div class="rp-note-line">${escapeHtml(e.checker_notes)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+async function quickApproveEntry(id) {
+  const entry = repairEntries.find(e => e.id == id);
+  if (!entry) return;
+  if (!confirm(`Approve ${entry.total_pcs} pcs (${fmtPKR(entry.total_amount)}) for ${entry.repairer_name} and add to overall balance?`)) return;
+
+  try {
+    const patch = {
+      status: 'Approved',
+      checker_id: currentUser ? currentUser.id : '',
+      checker_name: currentUser ? currentUser.name : 'Final Checker',
+      approved_pcs: Number(entry.total_pcs) || 0,
+      approved_amount: Number(entry.total_amount) || 0,
+      rejected_pcs: 0,
+      approved_breakdown: entry.items_breakdown,
+      checker_notes: 'Approved in full',
+      checked_at: new Date().toISOString()
+    };
+    const updated = await safeWrite('repair_entries', 'update', patch, id);
+    const idx = repairEntries.findIndex(e => e.id == id);
+    if (idx !== -1) repairEntries[idx] = Object.assign({}, repairEntries[idx], updated || patch);
+    renderAll();
+    showToast(`Approved! ${fmtPKR(patch.approved_amount)} added to ${entry.repairer_name}'s balance`);
+  } catch (err) {
+    showToast('Error approving entry: ' + err.message, true);
+  }
+}
+
+function openCheckModal(id) {
+  const entry = repairEntries.find(e => e.id == id);
+  if (!entry) return;
+  document.getElementById('checkEntryId').value = id;
+  document.getElementById('checkModalSub').textContent = `${entry.repairer_name} • ${entry.ref_no} • ${fmtDate(entry.entry_date)}`;
+  document.getElementById('checkNotes').value = entry.checker_notes || '';
+
+  let bd = entry.items_breakdown;
+  if (typeof bd === 'string') { try { bd = JSON.parse(bd); } catch (e) { bd = []; } }
+
+  document.getElementById('checkAdjustRows').innerHTML = (bd || []).map((item, idx) => `
+    <div class="rp-entry-row">
+      <div class="rp-entry-info">
+        <div class="rp-entry-cat"><span class="rp-cat-dot dot-${item.color || 'burgundy'}"></span>${escapeHtml(item.name)}</div>
+        <div class="rp-entry-rate">PKR ${fmtNum(item.rate_pkr)} / pc (Submitted: ${item.pcs})</div>
+      </div>
+      <input type="number" class="rp-qty-input" data-adj-idx="${idx}" min="0" max="${item.pcs}" value="${item.pcs}" style="border:1px solid var(--border);border-radius:8px;width:64px;" oninput="recalcAdjustModal()">
+    </div>
+  `).join('');
+
+  recalcAdjustModal();
+  document.getElementById('checkModal').classList.add('open');
+}
+
+function recalcAdjustModal() {
+  const id = document.getElementById('checkEntryId').value;
+  const entry = repairEntries.find(e => e.id == id);
+  if (!entry) return;
+  let bd = entry.items_breakdown;
+  if (typeof bd === 'string') { try { bd = JSON.parse(bd); } catch (e) { bd = []; } }
+
+  let pcs = 0, amt = 0;
+  document.querySelectorAll('[data-adj-idx]').forEach(inp => {
+    const i = parseInt(inp.dataset.adjIdx);
+    const val = Math.max(0, parseInt(inp.value) || 0);
+    const rate = Number((bd[i] || {}).rate_pkr) || 0;
+    pcs += val;
+    amt += val * rate;
+  });
+  document.getElementById('checkAdjPcsLabel').textContent = `${fmtNum(pcs)} pcs approved`;
+  document.getElementById('checkAdjAmtLabel').textContent = fmtPKR(amt);
+}
+
+async function confirmAdjustApprove(e) {
+  e.preventDefault();
+  const id = document.getElementById('checkEntryId').value;
+  const entry = repairEntries.find(x => x.id == id);
+  if (!entry) return;
+  let bd = entry.items_breakdown;
+  if (typeof bd === 'string') { try { bd = JSON.parse(bd); } catch (err) { bd = []; } }
+
+  const approvedBd = [];
+  let appPcs = 0, appAmt = 0;
+  document.querySelectorAll('[data-adj-idx]').forEach(inp => {
+    const i = parseInt(inp.dataset.adjIdx);
+    const item = bd[i];
+    if (!item) return;
+    const val = Math.max(0, parseInt(inp.value) || 0);
+    const rate = Number(item.rate_pkr) || 0;
+    approvedBd.push(Object.assign({}, item, { pcs: val, subtotal: val * rate }));
+    appPcs += val;
+    appAmt += val * rate;
+  });
+
+  const patch = {
+    status: 'Approved',
+    checker_id: currentUser ? currentUser.id : '',
+    checker_name: currentUser ? currentUser.name : 'Final Checker',
+    approved_pcs: appPcs,
+    approved_amount: appAmt,
+    rejected_pcs: Math.max(0, (Number(entry.total_pcs) || 0) - appPcs),
+    approved_breakdown: approvedBd,
+    checker_notes: (document.getElementById('checkNotes').value || '').trim(),
+    checked_at: new Date().toISOString()
+  };
+
+  try {
+    const updated = await safeWrite('repair_entries', 'update', patch, id);
+    const idx = repairEntries.findIndex(x => x.id == id);
+    if (idx !== -1) repairEntries[idx] = Object.assign({}, repairEntries[idx], updated || patch);
+    closeModal('checkModal');
+    renderAll();
+    showToast(`Approved ${appPcs} pcs (${fmtPKR(appAmt)})`);
+  } catch (err) {
+    showToast('Error saving approval: ' + err.message, true);
+  }
+}
+
+async function rejectEntry(id) {
+  const reason = prompt('Reason for rejecting this repair entry:');
+  if (reason === null) return;
+  try {
+    const patch = {
+      status: 'Rejected',
+      checker_id: currentUser ? currentUser.id : '',
+      checker_name: currentUser ? currentUser.name : 'Final Checker',
+      approved_pcs: 0,
+      approved_amount: 0,
+      checker_notes: reason.trim() || 'Rejected by Final Checker',
+      checked_at: new Date().toISOString()
+    };
+    const updated = await safeWrite('repair_entries', 'update', patch, id);
+    const idx = repairEntries.findIndex(x => x.id == id);
+    if (idx !== -1) repairEntries[idx] = Object.assign({}, repairEntries[idx], updated || patch);
+    renderAll();
+    showToast('Entry rejected (not added to balance)');
+  } catch (err) {
+    showToast('Error rejecting entry: ' + err.message, true);
+  }
+}
+
+// ── Supervisor Payments ──
+function fillFullBalance() {
+  const s = computeSummary();
+  document.getElementById('payAmount').value = Math.max(0, Math.round(s.balance));
+}
+
+async function submitPayment(e) {
+  e.preventDefault();
+  const amount = Number(document.getElementById('payAmount').value) || 0;
+  if (amount <= 0) {
+    showToast('Please enter a valid payment amount', true);
+    return;
+  }
+
+  const btn = document.getElementById('submitPayBtn');
+  btn.disabled = true;
+  btn.textContent = 'Recording payment...';
+
+  try {
+    const payload = {
+      receipt_no: (document.getElementById('payRef').value || '').trim() || makeRef('PAY'),
+      repairer_id: selectedRepairerId,
+      repairer_name: selectedRepairerName,
+      payment_date: document.getElementById('payDate').value || todayStr(),
+      amount,
+      payment_method: document.getElementById('payMethod').value,
+      paid_by: currentUser ? currentUser.name : 'Supervisor',
+      notes: (document.getElementById('payNotes').value || '').trim(),
+      created_at: new Date().toISOString()
+    };
+    const saved = await safeWrite('repair_payments', 'insert', payload);
+    repairPayments.unshift(saved || payload);
+    document.getElementById('payAmount').value = '';
+    document.getElementById('payRef').value = '';
+    document.getElementById('payNotes').value = '';
+    renderAll();
+    showToast(`Payment of ${fmtPKR(amount)} deducted from balance`);
+  } catch (err) {
+    showToast('Error recording payment: ' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Record Payment & Deduct from Balance';
+  }
+}
+
+function renderPayments() {
+  const host = document.getElementById('paymentHistoryList');
+  if (!host) return;
+  const list = getScopedPayments();
+  if (!list.length) {
+    host.innerHTML = `<div class="rp-empty">No payments recorded yet for ${escapeHtml(selectedRepairerName)}.</div>`;
+    return;
+  }
+  host.innerHTML = list.map(p => `
+    <div class="rp-ledger-item debit">
+      <div class="rp-ledger-head">
+        <div>
+          <div class="rp-ledger-title">
+            <span>${escapeHtml(p.receipt_no || 'PAY')}</span>
+            <span class="rp-status-pill st-payment">${escapeHtml(p.payment_method || 'Cash')}</span>
+          </div>
+          <div class="rp-ledger-meta">${fmtDate(p.payment_date)} &bull; By ${escapeHtml(p.paid_by || 'Supervisor')}</div>
+        </div>
+        <div class="rp-ledger-amt">
+          <div class="rp-amt-num debit">&minus; ${fmtPKR(p.amount)}</div>
+          ${isSU ? `<button type="button" style="background:none;border:none;color:#be123c;font-size:10px;font-weight:700;cursor:pointer;margin-top:2px;" onclick="deletePayment('${escapeHtml(p.id)}')">Delete</button>` : ''}
+        </div>
+      </div>
+      ${p.notes ? `<div class="rp-note-line">${escapeHtml(p.notes)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+async function deletePayment(id) {
+  if (!isSU) return;
+  if (!confirm('Delete this payment record? The amount will be restored to the repairer balance.')) return;
+  try {
+    await safeWrite('repair_payments', 'delete', null, id);
+    repairPayments = repairPayments.filter(p => p.id != id);
+    renderAll();
+    showToast('Payment deleted');
+  } catch (err) {
+    showToast('Error deleting payment: ' + err.message, true);
+  }
+}
+
+// ── Rates (SUPER USER ONLY EDIT/ADD) ──
+function renderRates() {
+  const host = document.getElementById('ratesList');
+  if (!repairCategories.length) {
+    host.innerHTML = `<div class="rp-empty">No repair categories configured.</div>`;
+    return;
+  }
+
+  host.innerHTML = repairCategories.map(cat => `
+    <div class="rp-rate-card" style="${cat.active === false ? 'opacity:0.55;' : ''}">
+      <div>
+        <div style="font-size:14px;font-weight:800;color:var(--text-main);display:flex;align-items:center;gap:8px;">
+          <span class="rp-cat-dot dot-${cat.color || 'burgundy'}" style="width:10px;height:10px;"></span>
+          <span>${escapeHtml(cat.name)}</span>
+          ${cat.active === false ? '<span class="rp-status-pill st-rejected">Inactive</span>' : ''}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Commission rate per repaired piece</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="rp-rate-price">PKR ${fmtNum(cat.rate_pkr)}</div>
+        ${isSU ? `
+          <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px;">
+            <button type="button" class="rp-mini-btn" style="height:24px;padding:0 8px;font-size:10px;" onclick="openCategoryModal('${escapeHtml(cat.id)}')">Edit</button>
+            <button type="button" class="rp-mini-btn" style="height:24px;padding:0 8px;font-size:10px;color:#be123c;border-color:#fecdd3;" onclick="deleteCategory('${escapeHtml(cat.id)}')">Del</button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openCategoryModal(id) {
+  if (!isSU) {
+    showToast('Only Super User can manage repair categories', true);
+    return;
+  }
+  const cat = id ? repairCategories.find(c => c.id == id) : null;
+  document.getElementById('catModalTitle').textContent = cat ? 'Edit Repair Category' : 'Add Repair Category';
+  document.getElementById('catEditId').value = cat ? cat.id : '';
+  document.getElementById('catName').value = cat ? cat.name : '';
+  document.getElementById('catRate').value = cat ? cat.rate_pkr : '';
+  document.getElementById('catColor').value = cat ? (cat.color || 'burgundy') : 'burgundy';
+  document.getElementById('catActive').checked = cat ? (cat.active !== false) : true;
+  document.getElementById('catModal').classList.add('open');
+}
+
+async function saveCategory(e) {
+  e.preventDefault();
+  if (!isSU) return;
+
+  const id = document.getElementById('catEditId').value;
+  const payload = {
+    name: document.getElementById('catName').value.trim(),
+    rate_pkr: Number(document.getElementById('catRate').value) || 0,
+    color: document.getElementById('catColor').value,
+    active: document.getElementById('catActive').checked
+  };
+
+  try {
+    if (id) {
+      const updated = await safeWrite('repair_categories', 'update', payload, id);
+      const idx = repairCategories.findIndex(c => c.id == id);
+      if (idx !== -1) repairCategories[idx] = Object.assign({}, repairCategories[idx], updated || payload);
+      showToast(`Updated "${payload.name}" → PKR ${payload.rate_pkr}/pc`);
+    } else {
+      payload.sort_order = repairCategories.length + 1;
+      const saved = await safeWrite('repair_categories', 'insert', payload);
+      repairCategories.push(saved || payload);
+      showToast(`Added "${payload.name}" (PKR ${payload.rate_pkr}/pc)`);
+    }
+    closeModal('catModal');
+    renderAll();
+  } catch (err) {
+    showToast('Error saving category: ' + err.message, true);
+  }
+}
+
+async function deleteCategory(id) {
+  if (!isSU) return;
+  const cat = repairCategories.find(c => c.id == id);
+  if (!cat) return;
+  if (!confirm(`Delete category "${cat.name}"? Past approved entries remain unchanged.`)) return;
+  try {
+    await safeWrite('repair_categories', 'delete', null, id);
+    repairCategories = repairCategories.filter(c => c.id != id);
+    renderAll();
+    showToast('Category deleted');
+  } catch (err) {
+    showToast('Error deleting category: ' + err.message, true);
+  }
+}
+
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove('open');
+}
+
+// ── Export CSV ──
+function exportLedgerCSV() {
+  const events = buildLedgerEvents().reverse();
+  const rows = [['Date', 'Ref No', 'Type', 'Status', 'Details', 'Credit (PKR)', 'Debit (PKR)', 'Running Balance (PKR)']];
+  events.forEach(ev => {
+    if (ev.kind === 'payment') {
+      const p = ev.raw;
+      rows.push([ev.date, ev.ref_no, 'Payment', p.payment_method || 'Cash', (p.notes || '').replace(/,/g, ' '), 0, p.amount, ev.runningBalance]);
+    } else {
+      const e = ev.raw;
+      const isApp = e.status === 'Approved';
+      const amt = isApp ? (e.approved_amount != null ? e.approved_amount : e.total_amount) : e.total_amount;
+      rows.push([ev.date, ev.ref_no, 'Repair Work', e.status, `${e.total_pcs} pcs`.replace(/,/g, ' '), isApp ? amt : 0, 0, ev.runningBalance != null ? ev.runningBalance : '']);
+    }
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `RagsHeaven_Repairer_Ledger_${selectedRepairerName}_${todayStr()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Ledger exported to CSV');
+}
+
+// ── Luxury Printable Statement ──
+function printStatement() {
+  const s = computeSummary();
+  const events = buildLedgerEvents().reverse();
+  const sheet = document.getElementById('rpPrintSheet');
+
+  const trs = events.map(ev => {
+    if (ev.kind === 'payment') {
+      const p = ev.raw;
+      return `<tr>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${fmtDate(ev.date)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(ev.ref_no)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">Payment (${escapeHtml(p.payment_method || 'Cash')})${p.notes ? ' — ' + escapeHtml(p.notes) : ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;color:#be123c;font-weight:700;">${fmtNum(p.amount)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${fmtNum(ev.runningBalance)}</td>
+      </tr>`;
+    }
+    const e = ev.raw;
+    if (e.status !== 'Approved') return '';
+    const amt = e.approved_amount != null ? e.approved_amount : e.total_amount;
+    const pcs = e.approved_pcs != null ? e.approved_pcs : e.total_pcs;
+    return `<tr>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${fmtDate(ev.date)}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(ev.ref_no)}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;">Approved Repair Work (${fmtNum(pcs)} pcs)${e.checker_name ? ' • QA: ' + escapeHtml(e.checker_name) : ''}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;color:#059669;font-weight:700;">${fmtNum(amt)}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;">—</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;font-weight:700;">${fmtNum(ev.runningBalance)}</td>
+    </tr>`;
+  }).join('');
+
+  sheet.innerHTML = `
+    <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;max-width:800px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #881337;padding-bottom:14px;margin-bottom:18px;">
+        <div>
+          <div style="font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:700;color:#881337;">Rags Heaven</div>
+          <div style="font-size:12px;color:#64748b;letter-spacing:0.6px;text-transform:uppercase;">Repairer Commission Statement &amp; Ledger</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:#334155;">
+          <div><strong>Repairer:</strong> ${escapeHtml(selectedRepairerName)}</div>
+          <div><strong>Generated:</strong> ${fmtDate(todayStr())}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+        <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;">Total Approved Earned</div>
+          <div style="font-size:18px;font-weight:800;color:#059669;margin-top:4px;">${fmtPKR(s.approvedEarned)}</div>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;">Total Paid Out</div>
+          <div style="font-size:18px;font-weight:800;color:#be123c;margin-top:4px;">${fmtPKR(s.totalPaid)}</div>
+        </div>
+        <div style="border:2px solid #881337;background:#fff1f2;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;color:#881337;text-transform:uppercase;font-weight:700;">Balance Payable</div>
+          <div style="font-size:18px;font-weight:800;color:#4c0519;margin-top:4px;">${fmtPKR(s.balance)}</div>
+        </div>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:#f8fafc;border-bottom:2px solid #cbd5e1;text-align:left;">
+            <th style="padding:9px 8px;">Date</th>
+            <th style="padding:9px 8px;">Ref #</th>
+            <th style="padding:9px 8px;">Description</th>
+            <th style="padding:9px 8px;text-align:right;">Credit</th>
+            <th style="padding:9px 8px;text-align:right;">Debit</th>
+            <th style="padding:9px 8px;text-align:right;">Balance</th>
+          </tr>
+        </thead>
+        <tbody>${trs || '<tr><td colspan="6" style="padding:18px;text-align:center;color:#64748b;">No posted transactions yet.</td></tr>'}</tbody>
+      </table>
+
+      <div style="display:flex;justify-content:space-between;margin-top:48px;font-size:12px;color:#475569;">
+        <div style="width:180px;border-top:1px solid #334155;padding-top:6px;text-align:center;">Repairer Signature</div>
+        <div style="width:180px;border-top:1px solid #334155;padding-top:6px;text-align:center;">Final Checker Signature</div>
+        <div style="width:180px;border-top:1px solid #334155;padding-top:6px;text-align:center;">Supervisor Signature</div>
+      </div>
+    </div>
+  `;
+  window.print();
+}
+
+// Modal backdrop dismissal
+['catModal', 'checkModal'].forEach(id => {
+  const m = document.getElementById(id);
+  if (m) m.addEventListener('click', (e) => { if (e.target === m) closeModal(id); });
+});
+
+// Boot
+document.addEventListener('DOMContentLoaded', () => {
+  setupRoleUI();
+  loadAllData();
+});
+</script>
+</body>
+</html>

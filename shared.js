@@ -122,6 +122,7 @@ function getRoleName(r) {
     checker: 'Final Checker',
     floor_helper: 'Floor Assistant / Helper',
     media: 'Media Entry',
+    repairer: 'Repairer',
     customer: 'Staff Member'
   };
   return map[r] || 'Staff Member';
@@ -205,9 +206,14 @@ function canMarkAttendance() {
   return r === 'super_user' || r === 'special';
 }
 
+function isRepairer() {
+  const r = getRole();
+  return r === 'repairer' || r === 'super_user' || r === 'special' || r === 'admin';
+}
+
 function canEdit() {
   const r = getRole();
-  return ['admin', 'super_user', 'special', 'grader', 'checker', 'floor_helper', 'media'].includes(r);
+  return ['admin', 'super_user', 'special', 'grader', 'checker', 'floor_helper', 'media', 'repairer'].includes(r);
 }
 
 // Ã¢â€â‚¬Ã¢â€â‚¬ Default Staff Accounts Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
@@ -218,7 +224,8 @@ const DEFAULT_USERS = [
   { id: 'u_checker', name: 'Farhan Ali', username: 'checker_farhan', password: 'RH-Check319', role: 'checker', createdAt: '2026-01-02' },
   { id: 'u_helper', name: 'Bilal Khan', username: 'helper_bilal', password: 'RH-Help904', role: 'floor_helper', createdAt: '2026-01-03' },
   { id: 'u_media', name: 'Media Team', username: 'media', password: 'media123', role: 'media', createdAt: '2026-01-01' },
-  { id: 'u_special', name: 'Special Executive', username: 'special', password: 'salaampm', role: 'super_user', createdAt: '2026-01-01' }
+  { id: 'u_special', name: 'Special Executive', username: 'special', password: 'salaampm', role: 'super_user', createdAt: '2026-01-01' },
+  { id: 'u_repairer_irshad', name: 'Irshad', username: 'irshad', password: 'Shikari', role: 'repairer', createdAt: '2026-12-19' }
 ];
 
 // Default Employees Directory
@@ -229,7 +236,8 @@ const DEFAULT_EMPLOYEES = [
   { id: 'emp_4', name: 'Farhan Ali', role: 'checker', designation: 'Senior Quality Inspector', phone: '+92 321 9876543', salary: 60000, username: 'checker_farhan', status: 'Active' },
   { id: 'emp_5', name: 'Bilal Khan', role: 'floor_helper', designation: 'Warehouse Floor Assistant', phone: '+92 333 4567890', salary: 40000, username: 'helper_bilal', status: 'Active' },
   { id: 'emp_6', name: 'Kamran Akram', role: 'grader', designation: 'Bale Sorter & Grader', phone: '+92 345 5678901', salary: 52000, username: 'grader_kamran', status: 'Active' },
-  { id: 'emp_7', name: 'Sajid Mehmood', role: 'floor_helper', designation: 'Stock Loading Assistant', phone: '+92 311 6789012', salary: 38000, username: 'helper_sajid', status: 'Active' }
+  { id: 'emp_7', name: 'Sajid Mehmood', role: 'floor_helper', designation: 'Stock Loading Assistant', phone: '+92 311 6789012', salary: 38000, username: 'helper_sajid', status: 'Active' },
+  { id: 'emp_8', name: 'Irshad', role: 'repairer', designation: 'Master Repair Tailor (Piece-Rate)', phone: '', salary: 0, username: 'irshad', status: 'Active' }
 ];
 
 function getUsers() {
@@ -536,6 +544,17 @@ function getLocalTable(table) {
     ];
   }
 
+  if (table === 'repair_categories') {
+    return [
+      { id: 'rc_mix', name: 'Mix Item', rate_pkr: 70, color: 'burgundy', active: true, sort_order: 1, created_at: new Date().toISOString() },
+      { id: 'rc_ethnic', name: 'Ethnic Sweater', rate_pkr: 25, color: 'gold', active: true, sort_order: 2, created_at: new Date().toISOString() }
+    ];
+  }
+
+  if (table === 'repair_entries' || table === 'repair_payments') {
+    return [];
+  }
+
   if (table === 'suppliers' || table === 'buyers' || table === 'supplier_transactions' || table === 'supplier_payments' || table === 'buyer_transactions' || table === 'buyer_payments') {
     return [];
   }
@@ -560,7 +579,7 @@ async function sbReq(table, method, body, filter) {
     if (method === 'GET') {
       p.push('select=*');
       // Sort created_at desc if applicable
-      if (['ab_grade_items', 'customer_items', 'grading_records', 'petty_cash', 'attendance_records', 'inventory_movements', 'suppliers', 'buyers', 'supplier_transactions', 'supplier_payments', 'buyer_transactions', 'buyer_payments', 'orders', 'order_items', 'order_dispatches', 'order_logs', 'warehouse_expenses', 'employee_loans'].includes(table)) {
+      if (['ab_grade_items', 'customer_items', 'grading_records', 'petty_cash', 'attendance_records', 'inventory_movements', 'suppliers', 'buyers', 'supplier_transactions', 'supplier_payments', 'buyer_transactions', 'buyer_payments', 'orders', 'order_items', 'order_dispatches', 'order_logs', 'warehouse_expenses', 'employee_loans', 'repair_entries', 'repair_payments'].includes(table)) {
         p.push('order=created_at.desc');
       }
     }
@@ -788,6 +807,7 @@ function detectActiveNavId() {
   if (p.includes('buyers')) return 'buyers';
   if (p.includes('expenses')) return 'expenses';
   if (p.includes('orders')) return 'orders';
+  if (p.includes('repairer')) return 'repairer';
   return 'dashboard';
 }
 
@@ -826,7 +846,7 @@ function showGlobalProfileModal() {
       </div>
       
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
-        ${['grader', 'checker', 'floor_helper'].includes(user.role) ? `
+        ${['grader', 'checker', 'floor_helper', 'repairer'].includes(user.role) ? `
           <button type="button" class="btn-save" style="background:#0f172a;padding:10px;" onclick="location.href='my_attendance.html'">
             Ã°Å¸â€œâ€¦ View My Attendance & Overtime
           </button>
@@ -923,7 +943,7 @@ function renderDoubleNav(activeId) {
 
   // 1. SUPER USER: Double foldable deck with all 10 modules
   if (isSuperUserRole) {
-    const isSecondaryActive = ['customer', 'petty_cash', 'bells', 'media', 'orders'].includes(activeId);
+    const isSecondaryActive = ['customer', 'petty_cash', 'bells', 'media', 'orders', 'repairer'].includes(activeId);
     let isFolded = localStorage.getItem('rh_nav_folded') === '1';
 
     if (isSecondaryActive) {
@@ -973,8 +993,8 @@ function renderDoubleNav(activeId) {
       <!-- Fold / Unfold Handle -->
       <div class="nav-fold-handle" onclick="toggleDoubleNav()" title="Click to Fold or Expand Operations Deck">
         <span class="toggle-arrow" style="font-size:9px">${isFolded ? 'Ã¢â€“Â²' : 'Ã¢â€“Â¼'}</span>
-        <span class="toggle-label">${isFolded ? 'Show Operations Deck (Orders, Petty Cash, Bells, Customer, Media)' : 'Fold Operations Deck'}</span>
-        <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(136,19,55,0.08);color:var(--burgundy);font-size:9px;font-weight:700">5 TABS</span>
+        <span class="toggle-label">${isFolded ? 'Show Operations Deck (Orders, Repairer, Petty Cash, Bells, Customer, Media)' : 'Fold Operations Deck'}</span>
+        <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(136,19,55,0.08);color:var(--burgundy);font-size:9px;font-weight:700">6 TABS</span>
       </div>
 
       <!-- Tier 2: Operations & Catalog Foldable Deck -->
@@ -982,6 +1002,10 @@ function renderDoubleNav(activeId) {
         <button type="button" class="nav-item ${activeId === 'orders' ? 'active' : ''}" onclick="location.href='orders.html'">
           <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
           <span>Orders</span>
+        </button>
+        <button type="button" class="nav-item ${activeId === 'repairer' ? 'active' : ''}" onclick="location.href='repairer.html'">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <span>Repairer</span>
         </button>
         <button type="button" class="nav-item ${activeId === 'customer' ? 'active customer' : ''}" onclick="location.href='customer_items.html'">
           <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -1055,6 +1079,10 @@ function renderDoubleNav(activeId) {
           <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
           <span>Orders</span>
         </button>
+        <button type="button" class="nav-item ${activeId === 'repairer' ? 'active' : ''}" onclick="location.href='repairer.html'">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <span>Repairer</span>
+        </button>
         <button type="button" class="nav-item ${activeId === 'employees' ? 'active' : ''}" onclick="location.href='employees.html'">
           <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Employees</span>
@@ -1109,6 +1137,10 @@ function renderDoubleNav(activeId) {
           <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
           <span>Orders</span>
         </button>
+        <button type="button" class="nav-item ${activeId === 'repairer' ? 'active' : ''}" onclick="location.href='repairer.html'">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <span>Repairer</span>
+        </button>
         <button type="button" class="nav-item ${activeId === 'attendance' ? 'active' : ''}" onclick="location.href='my_attendance.html'">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2"/></svg>
           <span>My Attendance</span>
@@ -1136,7 +1168,24 @@ function renderDoubleNav(activeId) {
         </button>
       `;
     }
-    // 6. MEDIA TEAM
+    // 6. REPAIRER / TAILOR
+    else if (role === 'repairer') {
+      tierItems = `
+        <button type="button" class="nav-item ${activeId === 'repairer' ? 'active' : ''}" onclick="location.href='repairer.html'">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <span>Repair Ledger</span>
+        </button>
+        <button type="button" class="nav-item ${activeId === 'dashboard' ? 'active' : ''}" onclick="location.href='dashboard.html'">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item ${activeId === 'attendance' ? 'active' : ''}" onclick="location.href='my_attendance.html'">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15" r="2"/></svg>
+          <span>My Attendance</span>
+        </button>
+      `;
+    }
+    // 7. MEDIA TEAM
     else if (role === 'media') {
       tierItems = `
         <button type="button" class="nav-item ${activeId === 'media' ? 'active' : ''}" onclick="location.href='media.html'">
