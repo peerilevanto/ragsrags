@@ -239,6 +239,381 @@
       }
       .no-print { display: none !important; }
     }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       LUXURY EXECUTIVE RECORDS & CLOTHING DEDUCTIONS TAB
+       ═══════════════════════════════════════════════════════════════════ */
+    .exec-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 14% 85%, rgba(212, 175, 55, 0.2) 0%, transparent 45%),
+        linear-gradient(135deg, #061326 0%, #0d2342 52%, #131b35 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.45);
+      border-radius: 20px;
+      padding: 18px 16px 16px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 36px -14px rgba(6, 19, 38, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .exec-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .exec-eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+    .exec-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      margin-top: 2px;
+      background: linear-gradient(90deg, #fff 0%, #bae6fd 50%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .exec-sub {
+      font-size: 11px;
+      color: rgba(226, 232, 240, 0.78);
+      margin-top: 2px;
+    }
+    .exec-month-ctrl {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .exec-month-ctrl select {
+      background: rgba(15, 23, 42, 0.65);
+      color: #e0f2fe;
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+    }
+    .exec-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .exec-kpi-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 10px 12px;
+      backdrop-filter: blur(8px);
+    }
+    .exec-kpi-box.net-box {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25) 0%, rgba(212, 175, 55, 0.18) 100%);
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+    .exec-kpi-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(224, 242, 254, 0.72);
+    }
+    .exec-kpi-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 3px;
+    }
+    .exec-kpi-val.cyan { color: #7dd3fc; }
+    .exec-kpi-val.rose { color: #fda4af; }
+    .exec-kpi-val.gold { color: #fde68a; }
+    .exec-kpi-val.violet { color: #c4b5fd; }
+
+    .exec-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .exec-filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .exec-filter-pills::-webkit-scrollbar { display: none; }
+    .exec-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .exec-pill.active {
+      background: linear-gradient(135deg, #0b2545, #0c4a6e);
+      color: #e0f2fe;
+      border-color: #0284c7;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Per-employee luxury record card */
+    .exec-emp-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .exec-emp-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0c4a6e, #38bdf8, #d4af37);
+      opacity: 0.85;
+    }
+    .exec-emp-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(2, 132, 199, 0.3);
+      box-shadow: 0 14px 30px -12px rgba(2, 132, 199, 0.2);
+    }
+    .exec-emp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .exec-avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .exec-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0b2545 0%, #0284c7 100%);
+      color: #e0f2fe;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(125, 211, 252, 0.55);
+      box-shadow: 0 6px 14px -6px rgba(2, 132, 199, 0.55);
+    }
+    .exec-emp-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .exec-emp-meta {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .exec-role-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+    .exec-net-bar {
+      background: linear-gradient(135deg, #061326 0%, #0f2f54 100%);
+      border-radius: 13px;
+      padding: 11px 13px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+    .exec-net-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #93c5fd;
+      font-weight: 800;
+    }
+    .exec-net-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: -0.3px;
+    }
+    .exec-waterfall {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 480px) {
+      .exec-waterfall {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .exec-wf-tile {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .exec-wf-tile.cloth {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+    }
+    .exec-wf-tile.loan {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+    .exec-wf-tile.absent {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .exec-wf-tile.ot {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .exec-wf-lbl {
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #64748b;
+      letter-spacing: 0.2px;
+    }
+    .exec-wf-val {
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .exec-prog-wrap {
+      margin-bottom: 10px;
+    }
+    .exec-prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .exec-prog-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #fee2e2;
+      overflow: hidden;
+    }
+    .exec-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #10b981);
+      transition: width 0.5s ease;
+    }
+    .exec-cloth-box {
+      background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%);
+      border: 1px solid #ddd6fe;
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .exec-cloth-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #5b21b6;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+    .exec-cloth-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-top: 1px dashed #ddd6fe;
+      font-size: 11px;
+    }
+    .exec-cloth-row:first-of-type { border-top: none; }
+    .exec-act-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .exec-btn {
+      flex: 1;
+      min-width: 96px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .exec-btn:hover { transform: translateY(-1px); }
+    .exec-btn.cloth {
+      background: linear-gradient(135deg, #5b21b6, #7c3aed);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.5);
+    }
+    .exec-btn.pdf {
+      background: linear-gradient(135deg, #061326, #0c4a6e);
+      color: #e0f2fe;
+      border: none;
+    }
+    .exec-btn.loan {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
   </style>
 </head>
 <body>
@@ -256,9 +631,10 @@
 
   <div class="content">
 
-    <!-- Segmented Navigation (Tabs 2, 3, 4 only shown to Super User) -->
+    <!-- Segmented Navigation -->
     <div class="emp-tab-nav" id="empTabNav">
-      <button class="emp-tab-btn active" id="tabGraphsBtn" onclick="switchEmpTab('graphs')">📊 Graphs & Efficiency</button>
+      <button class="emp-tab-btn active" id="tabGraphsBtn" onclick="switchEmpTab('graphs')">📊 Graphs &amp; Efficiency</button>
+      <button class="emp-tab-btn" id="tabRecordsBtn" onclick="switchEmpTab('records')">👑 Executive Records</button>
       <button class="emp-tab-btn" id="tabAttendanceBtn" onclick="switchEmpTab('attendance')">📝 Daily Attendance</button>
       <button class="emp-tab-btn" id="tabMonthlyBtn" onclick="switchEmpTab('monthly')">📑 Monthly Export</button>
       <button class="emp-tab-btn" id="tabDirectoryBtn" onclick="switchEmpTab('directory')">👥 Staff Directory</button>
@@ -345,6 +721,73 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 1B: LUXURY EXECUTIVE RECORDS & CLOTHING DEDUCTIONS (Admin & SU) -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <div id="sectionRecords" style="display:none;">
+      <div class="exec-hero">
+        <div class="exec-hero-top">
+          <div>
+            <div class="exec-eyebrow">&#10022; Executive Compensation Suite</div>
+            <div class="exec-title">All Employees Financial Record</div>
+            <div class="exec-sub" id="execHeroSub">Salary breakdown, loan deductions &amp; clothing taken from stock</div>
+          </div>
+          <div class="exec-month-ctrl">
+            <select id="execMonthSelect" onchange="syncExecMonthToPayroll()">
+              <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+              <option value="3">Apr</option><option value="4">May</option><option value="5">Jun</option>
+              <option value="6">Jul</option><option value="7">Aug</option><option value="8">Sep</option>
+              <option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
+            </select>
+            <select id="execYearSelect" onchange="syncExecMonthToPayroll()">
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="exec-kpi-grid">
+          <div class="exec-kpi-box">
+            <div class="exec-kpi-lbl">Gross Payroll (Base + OT)</div>
+            <div class="exec-kpi-val cyan" id="execKpiGross">PKR 0</div>
+          </div>
+          <div class="exec-kpi-box">
+            <div class="exec-kpi-lbl">Loan &amp; Absent Ded.</div>
+            <div class="exec-kpi-val rose" id="execKpiLoanAbs">PKR 0</div>
+          </div>
+          <div class="exec-kpi-box">
+            <div class="exec-kpi-lbl">&#128085; Clothing Deductions</div>
+            <div class="exec-kpi-val violet" id="execKpiClothing">PKR 0</div>
+          </div>
+          <div class="exec-kpi-box net-box">
+            <div class="exec-kpi-lbl">Final Net Payable</div>
+            <div class="exec-kpi-val gold" id="execKpiNet">PKR 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="exec-toolbar">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="search-wrap" style="flex:1;margin:0;">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input id="execSearchInput" type="text" placeholder="Search employee, role, designation..." oninput="renderExecutiveRecords()">
+          </div>
+          <button type="button" id="execGlobalClothBtn" class="btn-add" style="display:none;background:linear-gradient(135deg,#5b21b6,#7c3aed);white-space:nowrap;padding:10px 12px;font-size:11.5px;" onclick="openClothingModal('')">
+            &#128085; + Clothing
+          </button>
+        </div>
+        <div class="exec-filter-pills">
+          <button type="button" class="exec-pill active" data-ef="all" onclick="setExecFilter('all', this)">All Staff</button>
+          <button type="button" class="exec-pill" data-ef="deductions" onclick="setExecFilter('deductions', this)">Has Deductions</button>
+          <button type="button" class="exec-pill" data-ef="clothing" onclick="setExecFilter('clothing', this)">&#128085; Has Clothing</button>
+          <button type="button" class="exec-pill" data-ef="clean" onclick="setExecFilter('clean', this)">Clean Payroll</button>
+        </div>
+      </div>
+
+      <div id="execRecordsList"></div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════ -->
@@ -640,6 +1083,51 @@
   </div>
 </div>
 
+<!-- Modal: Add Clothing Deduction from Salary (Super User Only) -->
+<div class="modal-overlay" id="clothingModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="clothModalTitle">&#128085; Add Clothing Deduction</div>
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px;">Record clothes taken by an employee. The total value is automatically deducted from their monthly salary.</div>
+    <form onsubmit="handleSaveClothing(event)">
+      <div class="field">
+        <label>Employee *</label>
+        <select id="clothEmpSelect" required></select>
+      </div>
+      <div class="field">
+        <label>Clothing Item / Description *</label>
+        <input type="text" id="clothItemName" placeholder="e.g. Carhartt Jacket, Vintage Jeans, Hoodie" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label>Quantity (pcs) *</label>
+          <input type="number" id="clothQty" min="1" value="1" oninput="updateClothingTotal()" required>
+        </div>
+        <div class="field">
+          <label>Price per Piece (PKR) *</label>
+          <input type="number" id="clothUnitPrice" min="1" placeholder="e.g. 1500" oninput="updateClothingTotal()" required>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#2e1065,#5b21b6);color:#fff;border-radius:11px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border:1px solid rgba(196,181,253,0.4);">
+        <span style="font-size:10px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#ddd6fe;">Salary Deduction Total</span>
+        <strong style="font-size:18px;color:#fde68a;" id="clothTotalPreview">PKR 0</strong>
+      </div>
+      <div class="field">
+        <label>Date *</label>
+        <input type="date" id="clothDate" required>
+      </div>
+      <div class="field">
+        <label>Notes (Optional)</label>
+        <input type="text" id="clothNotes" placeholder="e.g. Taken from Warehouse Rack A-2">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeClothingModal()">Cancel</button>
+        <button type="submit" class="btn-save" id="clothSaveBtn" style="background:linear-gradient(135deg,#5b21b6,#7c3aed);">Deduct from Salary</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="shared.js"></script>
 <script src="document_engine.js"></script>
 <script>
@@ -658,21 +1146,36 @@ document.addEventListener('DOMContentLoaded', async () => {
   showLoader();
   initRole('employees');
 
-  const role = getRole();
+  const role = (getRole() || '').toLowerCase();
   const isSuper = (role === 'super_user' || role === 'special');
+  const isAdminRole = (role === 'admin' || role === 'administrator');
 
-  // Administrator view restriction (Requirement 4.1.5):
-  // Just show Graphs & Efficiency and Today's present and absent
-  if (!isSuper) {
+  // Role-based tab visibility:
+  // - Super User: all 5 tabs + add employee + add clothing
+  // - Administrator: Graphs & Efficiency + Executive Records (read-only view of all employees & deductions)
+  // - Other staff: restricted
+  if (!isSuper && !isAdminRole) {
     document.getElementById('empTabNav').style.display = 'none';
     const addBtn = document.getElementById('addEmpBtn');
     if (addBtn) addBtn.style.display = 'none';
+  } else if (isAdminRole && !isSuper) {
+    ['tabAttendanceBtn', 'tabMonthlyBtn', 'tabDirectoryBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    const addBtn = document.getElementById('addEmpBtn');
+    if (addBtn) addBtn.style.display = 'none';
   }
+
+  const globalClothBtn = document.getElementById('execGlobalClothBtn');
+  if (globalClothBtn) globalClothBtn.style.display = isSuper ? 'inline-flex' : 'none';
 
   const now = new Date();
   document.getElementById('attendanceDateInput').value = now.toISOString().slice(0, 10);
   document.getElementById('monthlyMonthSelect').value = now.getMonth();
   document.getElementById('monthlyYearSelect').value = now.getFullYear();
+  if (document.getElementById('execMonthSelect')) document.getElementById('execMonthSelect').value = now.getMonth();
+  if (document.getElementById('execYearSelect')) document.getElementById('execYearSelect').value = now.getFullYear();
 
   await loadCoreData();
 
@@ -737,6 +1240,7 @@ async function loadCoreData() {
   renderTodayRoster();
   loadAttendanceForDate();
   renderMonthlySheet();
+  renderExecutiveRecords();
   renderEmployeeList('');
 }
 
@@ -879,7 +1383,7 @@ function getEmpRealEfficiency(emp) {
 }
 
 function switchEmpTab(tab) {
-  const tabs = ['graphs', 'attendance', 'monthly', 'directory'];
+  const tabs = ['graphs', 'records', 'attendance', 'monthly', 'directory'];
   tabs.forEach(t => {
     const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn');
     const sec = document.getElementById('section' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -892,6 +1396,9 @@ function switchEmpTab(tab) {
       drawAttendanceGraph();
       drawEfficiencyGraph();
     }, 50);
+  }
+  if (tab === 'records') {
+    renderExecutiveRecords();
   }
 }
 
@@ -1245,6 +1752,23 @@ async function saveDailyAttendance() {
   }
 }
 
+function isClothingRecord(rec) {
+  return rec && typeof rec.notes === 'string' && rec.notes.includes('[CLOTHING|');
+}
+
+function parseClothingRecord(rec) {
+  const raw = String((rec && rec.notes) || '');
+  const m = raw.match(/\[CLOTHING\|qty=(\d+)\|unit=([0-9.]+)\]\s*(.*)/);
+  if (m) {
+    return {
+      qty: parseInt(m[1]) || 1,
+      unitPrice: parseFloat(m[2]) || 0,
+      label: m[3] || 'Clothing Item'
+    };
+  }
+  return { qty: 1, unitPrice: parseFloat(rec.amount) || 0, label: raw.replace(/\[CLOTHING[^\]]*\]\s*/g, '') || 'Clothing Item' };
+}
+
 function getEmpLoanSummary(empId, empName, mPrefix = null) {
   const recs = allLoans.filter(l => {
     const matchEmp = (l.employee_id === empId || l.employee_name === empName);
@@ -1252,16 +1776,23 @@ function getEmpLoanSummary(empId, empName, mPrefix = null) {
     if (mPrefix && l.date && l.date.slice(0, 7) > mPrefix) return false;
     return true;
   });
-  let given = 0, repaid = 0, monthlyDed = 0;
+  let given = 0, repaid = 0, monthlyDed = 0, clothingDed = 0;
+  const clothingRecs = [];
   recs.forEach(r => {
     const amt = parseFloat(r.amount) || 0;
+    if (isClothingRecord(r)) {
+      if (!mPrefix || (r.date && r.date.slice(0, 7) === mPrefix)) {
+        clothingDed += amt;
+        clothingRecs.push(r);
+      }
+      return;
+    }
     if (r.type === 'repayment') {
       repaid += amt;
     } else {
       given += amt;
       const md = parseFloat(r.monthly_deduction) || 0;
       if (md > 0) {
-        // Salary advances or loans active in mPrefix contribute to monthly deduction
         if (!mPrefix || r.type === 'loan' || (r.date && r.date.slice(0, 7) === mPrefix)) {
           monthlyDed += md;
         }
@@ -1270,14 +1801,14 @@ function getEmpLoanSummary(empId, empName, mPrefix = null) {
   });
   const balance = Math.max(0, given - repaid);
   const suggestedDed = balance > 0 ? Math.min(balance, monthlyDed || 0) : 0;
-  return { balance, suggestedDed, recs };
+  return { balance, suggestedDed, clothingDed, clothingRecs, recs: recs.filter(r => !isClothingRecord(r)) };
 }
 
 function buildPayrollData(mPrefix) {
   const rows = [];
   const [yr, mo] = (mPrefix || '2026-11').split('-').map(Number);
   const daysInMonth = new Date(yr, mo, 0).getDate() || 30;
-  let totGross = 0, totDed = 0, totAbsentDed = 0, totNet = 0;
+  let totGross = 0, totDed = 0, totAbsentDed = 0, totClothDed = 0, totNet = 0;
   getOperationalStaffList().forEach(emp => {
     const empRecs = allAttendance.filter(x => {
       const matchEmp = (x.employee_id === emp.id || x.employee_name === emp.name);
@@ -1294,11 +1825,13 @@ function buildPayrollData(mPrefix) {
     const absentDeduction = baseSalary > 0 ? Math.round((baseSalary / daysInMonth) * (absent + (half * 0.5))) : 0;
     const loanInfo = getEmpLoanSummary(emp.id, emp.name, mPrefix);
     const loanDeduction = loanInfo.suggestedDed;
-    const netPayable = Math.max(0, Math.round(baseSalary + otPay - absentDeduction - loanDeduction));
+    const clothingDeduction = Math.round(loanInfo.clothingDed || 0);
+    const netPayable = Math.max(0, Math.round(baseSalary + otPay - absentDeduction - loanDeduction - clothingDeduction));
 
     totGross += (baseSalary + otPay);
     totAbsentDed += absentDeduction;
     totDed += loanDeduction;
+    totClothDed += clothingDeduction;
     totNet += netPayable;
 
     rows.push({
@@ -1311,11 +1844,284 @@ function buildPayrollData(mPrefix) {
       username: emp.username || '',
       present, half, absent, otHours, attRate,
       baseSalary, otPay, absentDeduction, loanDeduction,
+      clothingDeduction,
+      clothingRecs: loanInfo.clothingRecs || [],
+      loanBalance: loanInfo.balance,
       remainingLoan: Math.max(0, loanInfo.balance - loanDeduction),
-      netPayable
+      netPayable,
+      efficiency: getEmpRealEfficiency(emp)
     });
   });
-  return { rows, totals: { gross: totGross, absentDeductions: totAbsentDed, deductions: totDed, net: totNet } };
+  return { rows, totals: { gross: totGross, absentDeductions: totAbsentDed, deductions: totDed, clothingDeductions: totClothDed, net: totNet } };
+}
+
+// ── Luxury Executive Records Tab Engine ──────────────────────────────
+let execFilterMode = 'all';
+
+function setExecFilter(mode, btn) {
+  execFilterMode = mode;
+  document.querySelectorAll('.exec-pill').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderExecutiveRecords();
+}
+
+function syncExecMonthToPayroll() {
+  const em = document.getElementById('execMonthSelect');
+  const ey = document.getElementById('execYearSelect');
+  if (!em || !ey) return;
+  document.getElementById('monthlyMonthSelect').value = em.value;
+  document.getElementById('monthlyYearSelect').value = ey.value;
+  renderMonthlySheet();
+  renderExecutiveRecords();
+}
+
+function _initials(name) {
+  const parts = String(name || 'S').trim().split(/\s+/);
+  return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'RH';
+}
+
+function renderExecutiveRecords() {
+  const host = document.getElementById('execRecordsList');
+  const em = document.getElementById('execMonthSelect');
+  const ey = document.getElementById('execYearSelect');
+  if (!host || !em || !ey) return;
+
+  const m = parseInt(em.value);
+  const y = parseInt(ey.value);
+  const mNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const mPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+
+  const subEl = document.getElementById('execHeroSub');
+  if (subEl) subEl.textContent = `${mNames[m]} ${y} — Salary, loan deductions & clothing taken`;
+
+  const { rows, totals } = buildPayrollData(mPrefix);
+
+  document.getElementById('execKpiGross').textContent = `PKR ${Math.round(totals.gross).toLocaleString()}`;
+  document.getElementById('execKpiLoanAbs').textContent = `PKR ${Math.round(totals.deductions + totals.absentDeductions).toLocaleString()}`;
+  document.getElementById('execKpiClothing').textContent = `PKR ${Math.round(totals.clothingDeductions || 0).toLocaleString()}`;
+  document.getElementById('execKpiNet').textContent = `PKR ${Math.round(totals.net).toLocaleString()}`;
+
+  const q = (document.getElementById('execSearchInput')?.value || '').toLowerCase().trim();
+  const filtered = rows.filter(r => {
+    const matchQ = !q || (r.name + ' ' + r.roleLabel + ' ' + r.designation + ' ' + r.phone).toLowerCase().includes(q);
+    if (!matchQ) return false;
+    const totalDed = r.absentDeduction + r.loanDeduction + r.clothingDeduction;
+    if (execFilterMode === 'deductions') return totalDed > 0;
+    if (execFilterMode === 'clothing') return r.clothingDeduction > 0;
+    if (execFilterMode === 'clean') return totalDed === 0;
+    return true;
+  });
+
+  if (!filtered.length) {
+    host.innerHTML = `<div class="empty" style="padding:30px;text-align:center;">No employee records match this filter.</div>`;
+    return;
+  }
+
+  host.innerHTML = filtered.map(r => {
+    const gross = r.baseSalary + r.otPay;
+    const totalDed = r.absentDeduction + r.loanDeduction + r.clothingDeduction;
+    const keepPct = gross > 0 ? Math.max(0, Math.min(100, Math.round((r.netPayable / gross) * 100))) : 100;
+
+    const clothRowsHtml = (r.clothingRecs || []).map(cr => {
+      const info = parseClothingRecord(cr);
+      const amt = Math.round(parseFloat(cr.amount) || 0);
+      return `
+        <div class="exec-cloth-row">
+          <div style="min-width:0;flex:1;">
+            <strong style="color:#3b0764;">${escapeHtml(info.label)}</strong>
+            <div style="font-size:9.5px;color:#6b7280;">
+              ${escapeHtml(cr.date || '')} &bull; ${info.qty} pc${info.qty === 1 ? '' : 's'} × PKR ${Math.round(info.unitPrice).toLocaleString()}
+              ${cr.created_by ? ' &bull; By ' + escapeHtml(cr.created_by) : ''}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <strong style="color:#6d28d9;">− PKR ${amt.toLocaleString()}</strong>
+            ${isSuper ? `<button type="button" onclick="deleteClothingEntry('${escapeHtml(cr.id)}')" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:6px;padding:2px 6px;font-size:9.5px;font-weight:800;cursor:pointer;" title="Remove clothing deduction">🗑</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="exec-emp-card">
+        <div class="exec-emp-head">
+          <div class="exec-avatar-wrap">
+            <div class="exec-avatar">${escapeHtml(_initials(r.name))}</div>
+            <div style="min-width:0;">
+              <div class="exec-emp-name">${escapeHtml(r.name)}</div>
+              <div class="exec-emp-meta">
+                <span>${escapeHtml(r.designation || 'Staff')}</span>
+                <span>&bull;</span>
+                <span>${r.present}P / ${r.absent}A</span>
+                <span>&bull;</span>
+                <span style="color:#0369a1;font-weight:700;">Eff: ${r.efficiency}%</span>
+              </div>
+            </div>
+          </div>
+          <span class="exec-role-pill">${escapeHtml(r.roleLabel)}</span>
+        </div>
+
+        <div class="exec-net-bar">
+          <div>
+            <div class="exec-net-label">Final Net Salary Payable</div>
+            <div style="font-size:10px;color:#cbd5e1;margin-top:1px;">
+              Gross: PKR ${Math.round(gross).toLocaleString()} &nbsp;|&nbsp; Total Ded: − PKR ${Math.round(totalDed).toLocaleString()}
+            </div>
+          </div>
+          <div class="exec-net-num">PKR ${r.netPayable.toLocaleString()}</div>
+        </div>
+
+        <div class="exec-waterfall">
+          <div class="exec-wf-tile">
+            <div class="exec-wf-lbl">Base</div>
+            <div class="exec-wf-val">${Math.round(r.baseSalary).toLocaleString()}</div>
+          </div>
+          <div class="exec-wf-tile ot">
+            <div class="exec-wf-lbl">+ OT</div>
+            <div class="exec-wf-val" style="color:#059669;">${r.otPay > 0 ? '+' + r.otPay.toLocaleString() : '0'}</div>
+          </div>
+          <div class="exec-wf-tile absent">
+            <div class="exec-wf-lbl">− Absent</div>
+            <div class="exec-wf-val" style="color:#b45309;">${r.absentDeduction > 0 ? '−' + r.absentDeduction.toLocaleString() : '0'}</div>
+          </div>
+          <div class="exec-wf-tile loan">
+            <div class="exec-wf-lbl">− Loan</div>
+            <div class="exec-wf-val" style="color:#be123c;">${r.loanDeduction > 0 ? '−' + r.loanDeduction.toLocaleString() : '0'}</div>
+          </div>
+          <div class="exec-wf-tile cloth">
+            <div class="exec-wf-lbl">− Cloth</div>
+            <div class="exec-wf-val" style="color:#6d28d9;">${r.clothingDeduction > 0 ? '−' + r.clothingDeduction.toLocaleString() : '0'}</div>
+          </div>
+        </div>
+
+        <div class="exec-prog-wrap">
+          <div class="exec-prog-head">
+            <span>Take-Home Ratio</span>
+            <span style="color:${keepPct >= 80 ? '#059669' : '#d97706'};">${keepPct}% kept (${100 - keepPct}% deducted)</span>
+          </div>
+          <div class="exec-prog-track"><div class="exec-prog-fill" style="width:${keepPct}%;"></div></div>
+        </div>
+
+        ${(r.clothingRecs && r.clothingRecs.length) ? `
+          <div class="exec-cloth-box">
+            <div class="exec-cloth-head">
+              <span>&#128085; Clothing Taken (${r.clothingRecs.length})</span>
+              <span>− PKR ${r.clothingDeduction.toLocaleString()}</span>
+            </div>
+            ${clothRowsHtml}
+          </div>
+        ` : ''}
+
+        ${r.loanBalance > 0 ? `
+          <div style="font-size:10.5px;color:#b91c1c;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:5px 9px;margin-bottom:9px;display:flex;justify-content:space-between;">
+            <span><strong>Active Loan Balance:</strong> PKR ${Math.round(r.loanBalance).toLocaleString()}</span>
+            <span>After Ded: <strong>PKR ${Math.round(r.remainingLoan).toLocaleString()}</strong></span>
+          </div>
+        ` : ''}
+
+        <div class="exec-act-bar">
+          ${isSuper ? `<button type="button" class="exec-btn cloth" onclick="openClothingModal('${escapeHtml(r.id)}')">&#128085; + Add Clothing</button>` : ''}
+          ${isSuper ? `<button type="button" class="exec-btn loan" onclick="openLoanModal('${escapeHtml(r.id)}')">&#128181; Loan / Adv</button>` : ''}
+          <button type="button" class="exec-btn pdf" onclick="exportSinglePayslipPdf('${escapeHtml(r.id)}')">&#129534; Payslip PDF</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Clothing Deduction Modal Handlers (Super User Only) ──────────────
+function openClothingModal(empId) {
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+  if (!isSuper) { showToast('Only Super User can add clothing deductions', true); return; }
+
+  const sel = document.getElementById('clothEmpSelect');
+  const ops = getOperationalStaffList();
+  sel.innerHTML = ops.map(e => `<option value="${escapeHtml(e.id)}" ${e.id === empId ? 'selected' : ''}>${escapeHtml(e.name)} (${escapeHtml(getRoleName(e.role))})</option>`).join('');
+
+  document.getElementById('clothItemName').value = '';
+  document.getElementById('clothQty').value = '1';
+  document.getElementById('clothUnitPrice').value = '';
+  document.getElementById('clothDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('clothNotes').value = '';
+  updateClothingTotal();
+  document.getElementById('clothingModal').classList.add('open');
+}
+
+function closeClothingModal() {
+  document.getElementById('clothingModal').classList.remove('open');
+}
+
+function updateClothingTotal() {
+  const qty = Math.max(1, parseInt(document.getElementById('clothQty').value) || 0);
+  const unit = Math.max(0, parseFloat(document.getElementById('clothUnitPrice').value) || 0);
+  document.getElementById('clothTotalPreview').textContent = `PKR ${Math.round(qty * unit).toLocaleString()}`;
+}
+
+async function handleSaveClothing(e) {
+  e.preventDefault();
+  const empId = document.getElementById('clothEmpSelect').value;
+  const emp = allEmployees.find(x => x.id === empId);
+  if (!emp) return;
+
+  const itemName = document.getElementById('clothItemName').value.trim();
+  const qty = Math.max(1, parseInt(document.getElementById('clothQty').value) || 1);
+  const unitPrice = Math.max(0, parseFloat(document.getElementById('clothUnitPrice').value) || 0);
+  const totalAmt = Math.round(qty * unitPrice);
+  const dt = document.getElementById('clothDate').value || new Date().toISOString().slice(0, 10);
+  const extra = document.getElementById('clothNotes').value.trim();
+  const user = getCurrentUser() || {};
+
+  if (!itemName || totalAmt <= 0) {
+    showToast('Enter item description and valid price', true);
+    return;
+  }
+
+  const btn = document.getElementById('clothSaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  const payload = {
+    employee_id: emp.id,
+    employee_name: emp.name,
+    type: 'advance',
+    date: dt,
+    amount: totalAmt,
+    monthly_deduction: totalAmt,
+    notes: `[CLOTHING|qty=${qty}|unit=${unitPrice}] ${itemName}${extra ? ' — ' + extra : ''}`,
+    created_by: user.name || 'Super User'
+  };
+
+  let saved = null;
+  try {
+    const r = await sbInsert('employee_loans', payload);
+    saved = Array.isArray(r) ? r[0] : r;
+  } catch (err) {}
+  if (!saved || !saved.id) saved = { ...payload, id: 'cloth_' + Date.now(), created_at: new Date().toISOString() };
+
+  allLoans.unshift(saved);
+  saveLocalTable('employee_loans', allLoans);
+  btn.disabled = false;
+  btn.textContent = 'Deduct from Salary';
+  closeClothingModal();
+  renderExecutiveRecords();
+  renderMonthlySheet();
+  showToast(`Clothing deduction (PKR ${totalAmt.toLocaleString()}) added for ${emp.name}!`);
+}
+
+async function deleteClothingEntry(id) {
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+  if (!isSuper) return;
+  const rec = allLoans.find(l => l.id == id);
+  if (!rec) return;
+  const info = parseClothingRecord(rec);
+  if (!confirm(`⚠️ Remove clothing deduction "${info.label}" (PKR ${Math.round(parseFloat(rec.amount) || 0).toLocaleString()})?\n\nThis will restore the amount to the employee's net salary.`)) return;
+  try { await sbDelete('employee_loans', id); } catch (err) {}
+  allLoans = allLoans.filter(l => l.id != id);
+  saveLocalTable('employee_loans', allLoans);
+  renderExecutiveRecords();
+  renderMonthlySheet();
+  showToast('Clothing deduction removed');
 }
 
 function renderMonthlySheet() {

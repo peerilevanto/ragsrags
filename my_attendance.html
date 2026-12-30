@@ -493,9 +493,14 @@ function renderMyAttendance() {
     });
     const myLoansUpToMonth = myLoansAll.filter(l => !l.date || l.date.slice(0, 7) <= mPrefix);
 
-    let given = 0, repaid = 0, monthlyDed = 0;
+    let given = 0, repaid = 0, monthlyDed = 0, clothingDed = 0;
     myLoansUpToMonth.forEach(r => {
       const amt = parseFloat(r.amount) || 0;
+      const isCloth = typeof r.notes === 'string' && r.notes.includes('[CLOTHING|');
+      if (isCloth) {
+        if (r.date && r.date.slice(0, 7) === mPrefix) clothingDed += amt;
+        return;
+      }
       if (r.type === 'repayment') {
         repaid += amt;
       } else {
@@ -507,8 +512,9 @@ function renderMyAttendance() {
       }
     });
     const loanBalance = Math.max(0, given - repaid);
-    const loanDeduction = loanBalance > 0 ? Math.min(loanBalance, monthlyDed) : 0;
-    const remainingLoan = Math.max(0, loanBalance - loanDeduction);
+    const regularLoanDed = loanBalance > 0 ? Math.min(loanBalance, monthlyDed) : 0;
+    const loanDeduction = regularLoanDed + clothingDed;
+    const remainingLoan = Math.max(0, loanBalance - regularLoanDed);
     const netPayable = Math.max(0, Math.round(baseSalary + otPay - absentDeduction - loanDeduction));
 
     salSec.style.display = 'block';
@@ -530,13 +536,14 @@ function renderMyAttendance() {
         histCard.style.display = 'block';
         if (countBadge) countBadge.textContent = `${sortedLoans.length} entr${sortedLoans.length === 1 ? 'y' : 'ies'}`;
         histList.innerHTML = sortedLoans.map(l => {
+          const isCloth = typeof l.notes === 'string' && l.notes.includes('[CLOTHING|');
           const isRepay = l.type === 'repayment';
-          const isAdv = l.type === 'advance';
-          const tagCls = isRepay ? 'repayment' : (isAdv ? 'advance' : 'loan');
-          const tagLbl = isRepay ? 'Repaid' : (isAdv ? 'Advance' : 'Loan');
+          const isAdv = l.type === 'advance' && !isCloth;
+          const tagCls = isCloth ? 'advance' : (isRepay ? 'repayment' : (isAdv ? 'advance' : 'loan'));
+          const tagLbl = isCloth ? '👕 Clothing' : (isRepay ? 'Repaid' : (isAdv ? 'Advance' : 'Loan'));
           const amt = Math.round(parseFloat(l.amount) || 0);
           const md = Math.round(parseFloat(l.monthly_deduction) || 0);
-          const cleanLoanNote = (l.notes || '').replace(/\[(?:SETTLED|MONTH_SETTLE):[^\]]+\]\s*/g, '');
+          const cleanLoanNote = (l.notes || '').replace(/\[(?:SETTLED|MONTH_SETTLE|CLOTHING\|[^\]]*):?[^\]]*\]\s*/g, '');
           return `
             <div class="lux-loan-row">
               <div>
