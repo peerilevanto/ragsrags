@@ -233,21 +233,167 @@
   vertical-align: middle;
 }
 .track-input {
-  width: 62px;
-  padding: 5px 6px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  width: 66px;
+  padding: 6px 6px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.track-input:hover:not(:disabled) { border-color: #94a3b8; background: #f8fafc; }
+.track-input:focus {
+  outline: none;
+  border-color: #064e3b;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.14);
+}
+.track-input:disabled, .track-input-wide:disabled, .li-price-input:disabled {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  border-color: #e2e8f0 !important;
+  cursor: not-allowed !important;
+  opacity: 0.85;
 }
 .track-input-wide {
-  width: 125px;
-  padding: 5px 7px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  width: 128px;
+  padding: 6px 8px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
   font-size: 11.5px;
+  background: #ffffff;
+  color: #0f172a;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+.track-input-wide:focus {
+  outline: none;
+  border-color: #064e3b;
+  box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.14);
+}
+.ws-lock-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border: 1.5px solid #d4a017;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  color: #f8fafc;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+@keyframes wsSavedFlash {
+  0% { background-color: #d1fae5; }
+  100% { background-color: transparent; }
+}
+tr.wi-row-saved td { animation: wsSavedFlash 0.9s ease-out; }
+tr.wi-row-dirty { background: #fffbeb !important; }
+.li-price-input {
+  width: 96px !important;
+  text-align: right !important;
+  font-weight: 800 !important;
+  border-color: #065f46 !important;
+  background: #f0fdf4 !important;
+  color: #064e3b !important;
+}
+.li-price-input:focus {
+  background: #ffffff !important;
+  border-color: #d4a017 !important;
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.22) !important;
+}
+.ws-locked-section {
+  position: relative;
+  opacity: 0.72;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Luxury Numeric Stepper & Smart Quick-Add Chips ── */
+.num-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.num-stepper:focus-within {
+  border-color: #064e3b;
+  box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.14);
+}
+.num-stepper .step-btn {
+  width: 24px;
+  height: 30px;
+  border: none;
+  background: #f1f5f9;
+  color: #0f2744;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, transform 0.08s ease;
+  padding: 0;
+  line-height: 1;
+}
+.num-stepper .step-btn:hover:not(:disabled) { background: #d1fae5; color: #064e3b; }
+.num-stepper .step-btn:active:not(:disabled) { transform: scale(0.9); }
+.num-stepper .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.num-stepper .track-input {
+  width: 52px;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 5px 3px;
+  height: 30px;
+}
+.wi-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  align-items: center;
+}
+.wi-target-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #0f2744;
+  color: #fef3c7;
+  letter-spacing: 0.3px;
+  margin-right: 2px;
+}
+.wi-quick-btn.add-chip {
+  background: #f0fdf4;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  transition: all 0.1s ease;
+}
+.wi-quick-btn.add-chip:hover:not(:disabled) { background: #064e3b; color: #fff; border-color: #064e3b; }
+.wi-quick-btn.add-chip:active:not(:disabled) { transform: scale(0.93); }
+.wi-quick-btn.wf-chip {
+  background: #eef2ff;
+  color: #1e3a5f;
+  border: 1px solid #c7d2fe;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+}
+.wi-quick-btn.wf-chip:hover:not(:disabled) { background: #1e3a5f; color: #fef3c7; }
 
 .form-item-row {
   display: grid;
@@ -786,11 +932,13 @@
 
     <!-- Progress + Stage Stepper -->
     <div id="wsHeaderSummary" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;"></div>
+    <div id="wsDispatchLockBanner" class="ws-lock-banner" style="display:none;"></div>
 
     <!-- Workspace Tabs -->
     <div class="ws-tabs">
       <button class="ws-tab active" id="wsTabBtn-items" onclick="switchWsTab('items')">📦 Items &amp; Progress Tracking</button>
       <button class="ws-tab" id="wsTabBtn-dispatch" onclick="switchWsTab('dispatch')">🚢 Weight &amp; Dispatch System</button>
+      <button class="ws-tab" id="wsTabBtn-invoice" onclick="switchWsTab('invoice')" style="display:none;">💰 Live Invoice</button>
       <button class="ws-tab" id="wsTabBtn-logs" onclick="switchWsTab('logs')">📜 Activity &amp; Tracking Log</button>
     </div>
 
@@ -830,7 +978,7 @@
             <label id="wsShowPricesWrap" style="font-size:11px; font-weight:700; display:flex; align-items:center; gap:4px; cursor:pointer; color:#0f2744;">
               <input type="checkbox" id="wsShowPricesPdf"> Prices in PDF
             </label>
-            <button type="button" class="btn-action-sm success" onclick="saveAllWorkspaceItems()" style="padding:5px 10px;">💾 Save Progress</button>
+            <button type="button" class="btn-action-sm success" id="wsTopSaveBtn" onclick="saveAllWorkspaceItems()" style="padding:6px 12px;background:#064e3b;color:#fff;border:none;font-weight:800;border-radius:7px;">💾 Save Progress</button>
           </div>
         </div>
       </div>
@@ -863,7 +1011,7 @@
         <div style="font-size:11.5px; font-weight:600;">
           <span id="wsUnsavedText">All changes saved</span>
         </div>
-        <button type="button" class="btn-action-sm success" onclick="saveAllWorkspaceItems()" style="background:#10b981; color:#fff; border:none; font-weight:800; padding:7px 14px;">
+        <button type="button" class="btn-action-sm success" id="wsStickySaveBtn" onclick="saveAllWorkspaceItems()" style="background:#10b981; color:#fff; border:none; font-weight:800; padding:7px 14px; border-radius:7px;">
           💾 Save All Progress
         </button>
       </div>
@@ -871,7 +1019,14 @@
 
     <!-- WS Tab 2: Weight & Dispatch -->
     <div id="wsTab-dispatch" style="display:none;">
-      <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(135deg,#0f2744 0%,#1e3a5f 100%);border:1px solid #b48a3e;border-radius:10px;padding:10px 14px;margin-bottom:12px;color:#fff;">
+        <div>
+          <div style="font-size:13px;font-weight:800;letter-spacing:0.3px;color:#fef3c7;">Container Loading &amp; Dispatch Manifest</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">Printable luxury PDF sheet with total order bales, quantities &amp; container bag-loading tick boxes.</div>
+        </div>
+        <button type="button" class="btn-action-sm" onclick="exportCurrentDispatchSheetPdf()" style="background:#b48a3e;color:#0f172a;border:none;font-weight:800;padding:8px 14px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.2);">📥 Download Dispatch PDF Sheet</button>
+      </div>
+      <div id="dspFormCard" style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px;margin-bottom:12px;">
         <div style="font-size:13px;font-weight:800;color:#0369a1;margin-bottom:8px;">+ Record New Dispatch / Shipment</div>
         <div class="field-grid-3">
           <div class="field"><label>Dispatch Date</label><input type="date" id="dspDate"></div>
@@ -904,7 +1059,7 @@
         </div>
         <div class="field"><label>Dispatch Notes</label><input type="text" id="dspNotes" placeholder="Container loaded at Karachi facility..."></div>
         <div style="text-align:right;margin-top:8px;">
-          <button class="btn-action-sm primary" onclick="saveNewDispatch()">🚢 Save Dispatch Record</button>
+          <button type="button" id="dspSaveBtn" class="btn-action-sm primary" onclick="saveNewDispatch()">🚢 Save Dispatch Record</button>
         </div>
       </div>
 
@@ -912,7 +1067,66 @@
       <div id="wsDispatchesList"></div>
     </div>
 
-    <!-- WS Tab 3: Logs -->
+    <!-- WS Tab 3: Live Invoice -->
+    <div id="wsTab-invoice" style="display:none;">
+      <div style="background:linear-gradient(135deg,#064e3b 0%,#065f46 100%);border:1.5px solid #d4a017;border-radius:10px;padding:12px 14px;margin-bottom:12px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;letter-spacing:0.3px;color:#fef3c7;">Live Invoice &amp; Value Center</div>
+          <div style="font-size:11px;color:#d1fae5;margin-top:2px;">All 3 luxury PDFs auto-update instantly whenever item quantities, ready pcs, or prices change.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn-action-sm" onclick="exportCurrentCustomerPdf()" style="background:#ffffff;color:#064e3b;border:none;font-weight:800;padding:7px 12px;border-radius:7px;">📊 Customer Progress Report PDF</button>
+          <button type="button" class="btn-action-sm" onclick="exportCurrentUpdatedInvoicePdf()" style="background:#d4a017;color:#0f172a;border:none;font-weight:800;padding:7px 12px;border-radius:7px;">🧾 Updated Invoice PDF</button>
+          <button type="button" class="btn-action-sm" onclick="exportCurrentReadyValueInvoicePdf()" style="background:#10b981;color:#052e16;border:none;font-weight:800;padding:7px 12px;border-radius:7px;">💎 Ready Value Invoice PDF</button>
+        </div>
+      </div>
+
+      <!-- Live 4-Card KPI Summary Strip -->
+      <div id="liKpiStrip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
+
+      <!-- Pricing Toolbar -->
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:8px 10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:220px;">
+          <input type="text" id="liSearchInput" placeholder="Search item to set price..." oninput="filterLiveInvoiceItems()" style="height:32px;border:1px solid #cbd5e1;border-radius:6px;padding:0 10px;font-size:12px;min-width:200px;background:#fff;">
+          <label style="font-size:11.5px;font-weight:700;color:#0f2744;display:flex;align-items:center;gap:5px;">
+            Currency:
+            <select id="liCurrencySelect" onchange="onLiveInvoiceCurrencyChange(this.value)" style="height:32px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font-size:12px;font-weight:700;background:#fff;">
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="PKR">PKR</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="liUnsavedBadge" style="font-size:11px;font-weight:700;color:#64748b;">All prices saved</span>
+          <button type="button" id="liSavePricesBtn" class="btn-action-sm success" onclick="saveAllLiveInvoicePrices()" style="background:#064e3b;color:#fff;border:none;font-weight:800;padding:7px 14px;border-radius:7px;">💾 Save All Prices</button>
+        </div>
+      </div>
+
+      <!-- Live Item Pricing Table -->
+      <div class="track-table-wrap">
+        <table class="track-table" id="liPricesTable">
+          <thead>
+            <tr>
+              <th style="width:32px;text-align:center;">#</th>
+              <th>Item &amp; Grade</th>
+              <th style="text-align:right;width:82px;">Ordered</th>
+              <th style="text-align:right;width:82px;">Ready</th>
+              <th style="text-align:center;width:120px;">Unit Price</th>
+              <th style="text-align:right;width:105px;">Order Value</th>
+              <th style="text-align:right;width:105px;">Ready Value</th>
+              <th style="text-align:right;width:105px;">Pending Value</th>
+              <th style="text-align:center;width:58px;">%</th>
+            </tr>
+          </thead>
+          <tbody id="liPricesTbody"></tbody>
+          <tfoot id="liPricesTfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- WS Tab 4: Logs -->
     <div id="wsTab-logs" style="display:none;">
       <div id="wsLogsList"></div>
     </div>
@@ -1201,8 +1415,111 @@ function openEditOrderModal(orderId) {
   document.getElementById('orderFormModal').classList.add('open');
 }
 
+function isOrderDispatchedLocked(o) {
+  if (!o) return false;
+  if (['Dispatched', 'Delivered'].includes(o.status)) return true;
+  const dispatches = orderDispatchesList.filter(d => d.order_id == o.id);
+  return dispatches.some(d => ['Dispatched', 'In Transit', 'Delivered'].includes(d.status));
+}
+
+function applyWorkspaceDispatchLock(o) {
+  const locked = isOrderDispatchedLocked(o);
+  const banner = document.getElementById('wsDispatchLockBanner');
+  if (banner) {
+    if (locked) {
+      banner.style.display = 'flex';
+      banner.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:18px;">🔒</span>
+          <div>
+            <div style="font-size:12.5px;font-weight:900;color:#fef3c7;letter-spacing:0.3px;">Container Dispatched &mdash; Editing Locked</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">All item counts, weights, prices, and order info are locked to protect this shipment record. PDF downloads remain active.</div>
+          </div>
+        </div>
+        ${isSuperUser() ? `<button type="button" class="btn-action-sm" onclick="unlockDispatchedOrder()" style="background:rgba(212,160,23,0.18);color:#fde68a;border:1px solid #d4a017;font-weight:800;padding:6px 12px;border-radius:7px;">🔓 Unlock (Super User)</button>` : ''}
+      `;
+    } else {
+      banner.style.display = 'none';
+      banner.innerHTML = '';
+    }
+  }
+
+  // Header Edit Info & Stage Select
+  const editBtn = document.getElementById('wsEditOrderBtn');
+  if (editBtn) {
+    editBtn.disabled = locked;
+    editBtn.style.opacity = locked ? '0.45' : '';
+    editBtn.style.cursor = locked ? 'not-allowed' : '';
+    editBtn.title = locked ? 'Order is locked after dispatch' : 'Edit order info';
+  }
+  const stageSel = document.getElementById('wsOrderStatusSelect');
+  if (stageSel) stageSel.disabled = locked;
+
+  // Items tab inputs, quick buttons, steppers & save buttons
+  document.querySelectorAll('#wsItemsTbody input, #wsItemsTbody select, #wsItemsTbody .wi-quick-btn, #wsItemsTbody .step-btn').forEach(el => {
+    el.disabled = locked;
+  });
+  ['wsTopSaveBtn', 'wsStickySaveBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.disabled = locked;
+      b.style.display = locked ? 'none' : '';
+    }
+  });
+  const stickyBar = document.getElementById('wsStickySaveBar');
+  if (stickyBar) stickyBar.style.display = locked ? 'none' : '';
+
+  // Dispatch tab new-dispatch form
+  const dspCard = document.getElementById('dspFormCard');
+  if (dspCard) {
+    dspCard.classList.toggle('ws-locked-section', locked);
+    dspCard.querySelectorAll('input, select, button').forEach(el => { el.disabled = locked; });
+  }
+
+  // Live Invoice tab pricing inputs, currency & save button
+  const liCur = document.getElementById('liCurrencySelect');
+  if (liCur) liCur.disabled = locked;
+  const liSave = document.getElementById('liSavePricesBtn');
+  if (liSave) {
+    liSave.disabled = locked;
+    liSave.style.display = locked ? 'none' : '';
+  }
+  const liBadge = document.getElementById('liUnsavedBadge');
+  if (liBadge && locked) {
+    liBadge.textContent = '🔒 Locked (Dispatched)';
+    liBadge.style.color = '#64748b';
+  }
+  document.querySelectorAll('#liPricesTbody .li-price-input').forEach(el => {
+    el.disabled = locked;
+  });
+}
+
+async function unlockDispatchedOrder() {
+  if (!isSuperUser()) { showToast('Only Super User can unlock a dispatched order', true); return; }
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  if (!confirm(`Unlock ${o.order_no} for editing?\n\nThis will move the order stage back to "Ready to Dispatch" and mark active dispatched records back to "Preparing".`)) return;
+  const now = new Date().toISOString();
+  o.status = 'Ready to Dispatch';
+  o.updated_at = now;
+  const dspUpdates = orderDispatchesList.filter(d => d.order_id == o.id && ['Dispatched', 'In Transit', 'Delivered'].includes(d.status));
+  dspUpdates.forEach(d => { d.status = 'Preparing'; });
+  await Promise.allSettled([
+    sbUpdate('orders', o.id, { status: 'Ready to Dispatch', updated_at: now }),
+    ...dspUpdates.map(d => sbUpdate('order_dispatches', d.id, { status: 'Preparing' }))
+  ]);
+  saveLocalCaches();
+  await appendOrderLog(o.id, 'Order Unlocked', 'Reopened for editing by Super User');
+  updateOrderKpis();
+  renderOrdersList();
+  renderWorkspace();
+  showToast('Order unlocked for editing');
+}
+
 function editCurrentWorkspaceOrder() {
   if (!activeWorkspaceOrderId) return;
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (isOrderDispatchedLocked(o)) { showToast('Order is locked after dispatch', true); return; }
   const id = activeWorkspaceOrderId;
   closeWorkspaceModal();
   openEditOrderModal(id);
@@ -1372,9 +1689,19 @@ async function appendOrderLog(orderId, action, details) {
   orderLogsList.unshift({ ...log, id: 'log_' + Date.now() });
 }
 
+function canViewLiveInvoice() {
+  const r = (getRole() || '').toLowerCase().trim();
+  return r === 'admin' || r === 'administrator' || r === 'super_user' || r === 'special';
+}
+
 // ── Order Workspace Modal ───────────────────────────────────────────────
 function openOrderWorkspace(orderId) {
   activeWorkspaceOrderId = orderId;
+  const invBtn = document.getElementById('wsTabBtn-invoice');
+  const invPanel = document.getElementById('wsTab-invoice');
+  const showInv = canViewLiveInvoice();
+  if (invBtn) invBtn.style.display = showInv ? '' : 'none';
+  if (invPanel && !showInv) invPanel.style.display = 'none';
   renderWorkspace();
   switchWsTab('items');
   document.getElementById('orderWorkspaceModal').classList.add('open');
@@ -1386,10 +1713,16 @@ function closeWorkspaceModal() {
 }
 
 function switchWsTab(tabId) {
-  ['items', 'dispatch', 'logs'].forEach(t => {
-    document.getElementById(`wsTab-${t}`).style.display = t === tabId ? 'block' : 'none';
-    document.getElementById(`wsTabBtn-${t}`).classList.toggle('active', t === tabId);
+  if (tabId === 'invoice' && !canViewLiveInvoice()) {
+    tabId = 'items';
+  }
+  ['items', 'dispatch', 'invoice', 'logs'].forEach(t => {
+    const el = document.getElementById(`wsTab-${t}`);
+    const btn = document.getElementById(`wsTabBtn-${t}`);
+    if (el) el.style.display = (t === tabId && (t !== 'invoice' || canViewLiveInvoice())) ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', t === tabId);
   });
+  if (tabId === 'invoice' && canViewLiveInvoice()) renderLiveInvoiceTab();
 }
 
 let wsItemStatusFilter = 'all';
@@ -1568,14 +1901,84 @@ function onWsRowInput(el) {
   updateWsFilterCounts();
 }
 
+function _buildWsStepper(cls, val, step = 1, title = '') {
+  return `<div class="num-stepper">
+    <button type="button" class="step-btn" onclick="stepWsField(this, -${step})" title="Decrease ${title}">&minus;</button>
+    <input type="number" ${step < 1 ? 'step="0.1"' : ''} class="track-input ${cls}" value="${val}" onfocus="setWsActiveTarget(this)" oninput="onWsRowInput(this)">
+    <button type="button" class="step-btn" onclick="stepWsField(this, ${step})" title="Increase ${title}">+</button>
+  </div>`;
+}
+
+function setWsActiveTarget(inp) {
+  const tr = inp.closest('tr');
+  if (!tr) return;
+  const map = {
+    'wi-graded': 'graded',
+    'wi-repair': 'repair',
+    'wi-wash': 'wash',
+    'wi-checked': 'checked',
+    'wi-packed': 'packed',
+    'wi-bales': 'bales'
+  };
+  const labelMap = {
+    graded: 'Graded',
+    repair: 'Repair',
+    wash: 'Wash',
+    checked: 'Checked',
+    packed: 'Packed',
+    bales: 'Bales'
+  };
+  const key = Object.keys(map).find(c => inp.classList.contains(c));
+  if (!key) return;
+  const target = map[key];
+  tr.setAttribute('data-active-field', target);
+  const badge = tr.querySelector('.wi-target-badge');
+  if (badge) badge.textContent = `→ ${labelMap[target]}`;
+}
+
+function stepWsField(btn, delta) {
+  const wrap = btn.closest('.num-stepper');
+  const inp = wrap?.querySelector('input');
+  if (!inp || inp.disabled) return;
+  const isFloat = inp.getAttribute('step') === '0.1';
+  const cur = parseFloat(inp.value) || 0;
+  const next = Math.max(0, isFloat ? Math.round((cur + delta) * 10) / 10 : Math.round(cur + delta));
+  inp.value = next;
+  setWsActiveTarget(inp);
+  const tr = inp.closest('tr');
+  const statusSel = tr?.querySelector('.wi-status');
+  if (delta > 0 && statusSel && statusSel.value === 'Pending' && inp.classList.contains('wi-graded')) {
+    statusSel.value = 'In Progress';
+  }
+  onWsRowInput(inp);
+}
+
+function quickAddActiveField(btn, delta) {
+  const tr = btn.closest('tr');
+  if (!tr) return;
+  const field = tr.getAttribute('data-active-field') || 'graded';
+  quickAdjustWsItem(btn, field, delta);
+}
+
 function quickAdjustWsItem(btn, field, delta) {
   const tr = btn.closest('tr');
   const inp = tr?.querySelector(`.wi-${field}`);
-  if (!inp) return;
+  if (!inp || inp.disabled) return;
   inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + delta);
   const statusSel = tr.querySelector('.wi-status');
   if (statusSel && statusSel.value === 'Pending') statusSel.value = 'In Progress';
   onWsRowInput(inp);
+}
+
+function quickCopyGradedToPacked(btn) {
+  const tr = btn.closest('tr');
+  const graded = parseInt(tr?.querySelector('.wi-graded')?.value, 10) || parseInt(tr?.querySelector('.wi-checked')?.value, 10) || 0;
+  const packedInp = tr?.querySelector('.wi-packed');
+  if (!packedInp || packedInp.disabled) return;
+  packedInp.value = graded;
+  const statusSel = tr.querySelector('.wi-status');
+  if (statusSel && graded > 0) statusSel.value = 'Packed';
+  onWsRowInput(packedInp);
 }
 
 function quickSetWsReq(btn) {
@@ -1654,7 +2057,7 @@ function renderWorkspace() {
     const isDone = req > 0 && best >= req;
     const grade = it.category || 'Grade A';
     return `
-    <tr data-item-id="${it.id}" data-orig-idx="${idx}" data-req="${req}" data-name="${escapeHtml((it.item_name || '').toLowerCase())}" data-grade="${escapeHtml(grade)}" class="${collapseByDefault ? 'wi-collapsed' : ''} ${isDone ? 'wi-row-done' : ''}">
+    <tr data-item-id="${it.id}" data-orig-idx="${idx}" data-req="${req}" data-active-field="graded" data-name="${escapeHtml((it.item_name || '').toLowerCase())}" data-grade="${escapeHtml(grade)}" class="${collapseByDefault ? 'wi-collapsed' : ''} ${isDone ? 'wi-row-done' : ''}">
       <td>
         <div class="wi-card-head-row">
           <div style="flex:1; min-width:0;">
@@ -1668,23 +2071,29 @@ function renderWorkspace() {
             </div>
             <div class="wi-mini-prog"><div class="wi-mini-prog-fill" style="width:${pct}%;"></div></div>
             <div class="wi-quick-bar">
-              <button type="button" class="wi-quick-btn" onclick="quickAdjustWsItem(this, 'graded', 10)" title="Add 10 to Graded">+10 Graded</button>
-              <button type="button" class="wi-quick-btn" onclick="quickAdjustWsItem(this, 'graded', 50)" title="Add 50 to Graded">+50 Graded</button>
-              <button type="button" class="wi-quick-btn" onclick="quickSetWsReq(this)" title="Set Graded = Req Pcs">= Req (${req})</button>
-              <button type="button" class="wi-quick-btn" onclick="quickCopyGradedToChecked(this)" title="Copy Graded to Checked">✓ Checked</button>
+              <span class="wi-target-badge" title="Click any field to aim quick-add buttons">&rarr; Graded</span>
+              <button type="button" class="wi-quick-btn add-chip" onclick="quickAddActiveField(this, 1)">+1</button>
+              <button type="button" class="wi-quick-btn add-chip" onclick="quickAddActiveField(this, 5)">+5</button>
+              <button type="button" class="wi-quick-btn add-chip" onclick="quickAddActiveField(this, 10)">+10</button>
+              <button type="button" class="wi-quick-btn add-chip" onclick="quickAddActiveField(this, 25)">+25</button>
+              <button type="button" class="wi-quick-btn add-chip" onclick="quickAddActiveField(this, 50)">+50</button>
+              <button type="button" class="wi-quick-btn add-chip" onclick="quickAddActiveField(this, 100)">+100</button>
+              <button type="button" class="wi-quick-btn wf-chip" onclick="quickSetWsReq(this)" title="Set Graded = Req Pcs">= Req (${req})</button>
+              <button type="button" class="wi-quick-btn wf-chip" onclick="quickCopyGradedToChecked(this)" title="Copy Graded to Checked">✓ Checked</button>
+              <button type="button" class="wi-quick-btn wf-chip" onclick="quickCopyGradedToPacked(this)" title="Copy Graded/Checked to Packed">📦 Packed</button>
             </div>
           </div>
           <button type="button" class="wi-toggle-btn" onclick="toggleWsItemRow(this)">${collapseByDefault ? '✏️ Edit' : '▲ Hide'}</button>
         </div>
       </td>
       <td data-label="Req Pcs" style="text-align:center;font-weight:800;">${req}</td>
-      <td data-label="Graded Pcs" style="text-align:center;"><input type="number" class="track-input wi-graded" value="${it.graded_pcs || 0}" oninput="onWsRowInput(this)"></td>
-      <td data-label="Repair Pcs" style="text-align:center;"><input type="number" class="track-input wi-repair" value="${it.repair_pcs || 0}" oninput="onWsRowInput(this)"></td>
-      <td data-label="Wash Pcs" style="text-align:center;"><input type="number" class="track-input wi-wash" value="${it.wash_pcs || 0}" oninput="onWsRowInput(this)"></td>
-      <td data-label="Checked Pcs" style="text-align:center;"><input type="number" class="track-input wi-checked" value="${it.checked_pcs || 0}" oninput="onWsRowInput(this)"></td>
-      <td data-label="Packed Pcs" style="text-align:center;"><input type="number" class="track-input wi-packed" value="${it.packed_pcs || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Graded Pcs" style="text-align:center;">${_buildWsStepper('wi-graded', it.graded_pcs || 0, 1, 'Graded')}</td>
+      <td data-label="Repair Pcs" style="text-align:center;"><input type="number" class="track-input wi-repair" value="${it.repair_pcs || 0}" onfocus="setWsActiveTarget(this)" oninput="onWsRowInput(this)"></td>
+      <td data-label="Wash Pcs" style="text-align:center;"><input type="number" class="track-input wi-wash" value="${it.wash_pcs || 0}" onfocus="setWsActiveTarget(this)" oninput="onWsRowInput(this)"></td>
+      <td data-label="Checked Pcs" style="text-align:center;">${_buildWsStepper('wi-checked', it.checked_pcs || 0, 1, 'Checked')}</td>
+      <td data-label="Packed Pcs" style="text-align:center;">${_buildWsStepper('wi-packed', it.packed_pcs || 0, 1, 'Packed')}</td>
       <td data-label="Weight (kg)" style="text-align:center;"><input type="number" step="0.1" class="track-input wi-weight" value="${it.actual_weight_kg || 0}" oninput="onWsRowInput(this)"></td>
-      <td data-label="Bales" style="text-align:center;"><input type="number" class="track-input wi-bales" value="${it.bales_count || 0}" oninput="onWsRowInput(this)"></td>
+      <td data-label="Bales" style="text-align:center;">${_buildWsStepper('wi-bales', it.bales_count || 0, 1, 'Bales')}</td>
       <td data-label="Status">
         <select class="track-input-wide wi-status" onchange="onWsRowInput(this)">
           ${['Pending', 'In Progress', 'Graded', 'Repair', 'Wash', 'Checked', 'Packed', 'Shortage'].map(s => `<option value="${s}" ${it.item_status === s ? 'selected' : ''}>${s}</option>`).join('')}
@@ -1734,11 +2143,46 @@ function renderWorkspace() {
       </div>
     </div>
   `).join('') : '<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px;">No activity logs yet.</div>';
+
+  // Auto-seed Jorge Munoz Spain order prices from Excel sheet (only fills missing/zero prices)
+  seedJorgeMunozPricesIfNeeded(o);
+  renderLiveInvoiceTab();
+  applyWorkspaceDispatchLock(o);
+}
+
+function refreshWsHeaderSummary(o) {
+  if (!o) return;
+  const st = computeOrderStats(o.id);
+  const el = document.getElementById('wsHeaderSummary');
+  if (!el) return;
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:800;">Order Stage:</span>
+        <select id="wsOrderStatusSelect" onchange="changeOrderStage(this.value)" style="height:32px;border:1px solid #cbd5e1;border-radius:6px;padding:0 8px;font-size:12px;font-weight:700;background:#fff;">
+          ${ORDER_STAGES.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#0f2744;">
+        Checked/Graded: <span style="color:#059669;">${st.bestDone.toLocaleString()} / ${st.req.toLocaleString()} pcs (${st.pct}%)</span> &bull;
+        ${st.repair > 0 || st.wash > 0 ? `<span style="color:#b45309;">🔧 Repair: ${st.repair} &bull; 🧼 Wash: ${st.wash}</span> &bull; ` : ''}
+        Weight: <span style="color:#0369a1;">${st.weight.toFixed(1)} kg</span> &bull; Bales: <span>${st.bales}</span>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" style="width:${st.pct}%;"></div></div>
+  `;
+  const stageSel = document.getElementById('wsOrderStatusSelect');
+  if (stageSel) stageSel.disabled = isOrderDispatchedLocked(o);
 }
 
 async function changeOrderStage(newStatus) {
   const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
   if (!o) return;
+  if (isOrderDispatchedLocked(o)) {
+    showToast('Order is locked after dispatch', true);
+    refreshWsHeaderSummary(o);
+    return;
+  }
   const prev = o.status;
   o.status = newStatus;
   try { await sbUpdate('orders', o.id, { status: newStatus, updated_at: new Date().toISOString() }); } catch (e) {}
@@ -1746,15 +2190,35 @@ async function changeOrderStage(newStatus) {
   saveLocalCaches();
   updateOrderKpis();
   renderOrdersList();
-  renderWorkspace();
+  refreshWsHeaderSummary(o);
+  applyWorkspaceDispatchLock(o);
   showToast(`Status updated to ${newStatus}`);
 }
 
+let _wsIsSavingItems = false;
 async function saveAllWorkspaceItems() {
+  if (_wsIsSavingItems) return;
   const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
   if (!o) return;
-  const rows = [...document.querySelectorAll('#wsItemsTbody tr')];
-  for (const r of rows) {
+  if (isOrderDispatchedLocked(o)) { showToast('Order is locked after dispatch', true); return; }
+
+  const allRows = [...document.querySelectorAll('#wsItemsTbody tr')];
+  const dirtyRows = allRows.filter(r => r.classList.contains('wi-row-dirty'));
+  const targetRows = dirtyRows.length ? dirtyRows : allRows;
+  if (!targetRows.length) return;
+
+  _wsIsSavingItems = true;
+  const topBtn = document.getElementById('wsTopSaveBtn');
+  const stickyBtn = document.getElementById('wsStickySaveBtn');
+  const prevTop = topBtn ? topBtn.textContent : '';
+  const prevSticky = stickyBtn ? stickyBtn.textContent : '';
+  if (topBtn) { topBtn.disabled = true; topBtn.textContent = '⏳ Saving...'; }
+  if (stickyBtn) { stickyBtn.disabled = true; stickyBtn.textContent = '⏳ Saving...'; }
+
+  const now = new Date().toISOString();
+  const tasks = [];
+
+  for (const r of targetRows) {
     const id = r.getAttribute('data-item-id');
     const it = orderItemsList.find(x => x.id == id);
     if (!it) continue;
@@ -1768,32 +2232,49 @@ async function saveAllWorkspaceItems() {
       bales_count: parseInt(r.querySelector('.wi-bales').value, 10) || 0,
       item_status: r.querySelector('.wi-status').value,
       remarks: r.querySelector('.wi-remarks').value.trim(),
-      updated_at: new Date().toISOString()
+      updated_at: now
     };
     Object.assign(it, patch);
-    try { await sbUpdate('order_items', it.id, patch); } catch (e) {}
+    tasks.push(sbUpdate('order_items', it.id, patch));
+  }
+
+  // Parallel save — dramatically faster with zero freezing
+  await Promise.allSettled(tasks);
+
+  targetRows.forEach(r => {
     r.classList.remove('wi-row-dirty');
+    r.classList.remove('wi-row-saved');
+    void r.offsetWidth;
+    r.classList.add('wi-row-saved');
     const dot = r.querySelector('.wi-dirty-dot');
     if (dot) dot.style.display = 'none';
-  }
+  });
 
   const st = computeOrderStats(o.id);
   o.actual_weight_kg = st.weight;
   o.total_bales = st.bales;
-  try { await sbUpdate('orders', o.id, { actual_weight_kg: st.weight, total_bales: st.bales }); } catch (e) {}
-  updateWsUnsavedBanner();
+  try { await sbUpdate('orders', o.id, { actual_weight_kg: st.weight, total_bales: st.bales, updated_at: now }); } catch (e) {}
 
-  await appendOrderLog(o.id, 'Item Progress Saved', `Updated counts (${st.bestDone}/${st.req} pcs, Repair: ${st.repair}, Wash: ${st.wash}, ${st.weight.toFixed(1)} kg, ${st.bales} bales)`);
   saveLocalCaches();
+  updateWsUnsavedBanner();
+  updateWsFilterCounts();
+  refreshWsHeaderSummary(o);
   updateOrderKpis();
   renderOrdersList();
-  renderWorkspace();
-  showToast('Item progress & weights saved');
+  recalcLiveInvoiceTotals();
+
+  appendOrderLog(o.id, 'Item Progress Saved', `Saved ${targetRows.length} item(s) (${st.bestDone}/${st.req} pcs, ${st.weight.toFixed(1)} kg, ${st.bales} bales)`).catch(() => {});
+
+  _wsIsSavingItems = false;
+  if (topBtn) { topBtn.disabled = false; topBtn.textContent = '✓ Saved!'; setTimeout(() => { topBtn.textContent = prevTop || '💾 Save Progress'; }, 1200); }
+  if (stickyBtn) { stickyBtn.disabled = false; stickyBtn.textContent = '✓ Saved!'; setTimeout(() => { stickyBtn.textContent = prevSticky || '💾 Save All Progress'; }, 1200); }
+  showToast(`Saved ${targetRows.length} item${targetRows.length === 1 ? '' : 's'} instantly`);
 }
 
 async function saveNewDispatch() {
   const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
   if (!o) return;
+  if (isOrderDispatchedLocked(o)) { showToast('Container already dispatched — editing is locked', true); return; }
   const user = getCurrentUser() || {};
   const payload = {
     order_id: o.id,
@@ -1866,6 +2347,372 @@ function exportDispatchPdf(dispatchId) {
   const items = orderItemsList.filter(i => i.order_id == d.order_id);
   previewDocument(buildOrderDispatchPdf(o, d, items), `Dispatch Note - ${d.dispatch_no}`);
 }
+
+function exportCurrentDispatchSheetPdf() {
+  if (!activeWorkspaceOrderId) return;
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  const items = orderItemsList.filter(i => i.order_id == o.id);
+  const latest = orderDispatchesList.find(d => d.order_id == o.id) || {};
+
+  const formBales = parseInt(document.getElementById('dspBales')?.value, 10) || 0;
+  const formNet = parseFloat(document.getElementById('dspNetKg')?.value) || 0;
+  const formGross = parseFloat(document.getElementById('dspGrossKg')?.value) || 0;
+  const draftDispatch = {
+    dispatch_no: latest.dispatch_no || o.order_no,
+    dispatch_date: document.getElementById('dspDate')?.value || latest.dispatch_date || new Date().toISOString().slice(0, 10),
+    shipping_method: document.getElementById('dspMethod')?.value || latest.shipping_method || o.shipping_method,
+    carrier_name: document.getElementById('dspCarrier')?.value.trim() || latest.carrier_name || o.shipping_carrier,
+    tracking_or_bl_no: document.getElementById('dspTracking')?.value.trim() || latest.tracking_or_bl_no || o.container_no,
+    seal_no: document.getElementById('dspSeal')?.value.trim() || latest.seal_no || '',
+    status: document.getElementById('dspStatus')?.value || latest.status || o.status,
+    bales_count: formBales > 0 ? formBales : (latest.bales_count || 0),
+    net_weight_kg: formNet > 0 ? formNet : (latest.net_weight_kg || 0),
+    gross_weight_kg: formGross > 0 ? formGross : (latest.gross_weight_kg || 0),
+    notes: document.getElementById('dspNotes')?.value.trim() || latest.notes || ''
+  };
+
+  previewDocument(buildOrderDispatchSheetPdf(o, items, draftDispatch), `Dispatch PDF Sheet - ${o.order_no}`);
+}
+
+// ── Live Invoice Tab & Pricing Engine ───────────────────────────────────
+const JORGE_MUNOZ_SPAIN_PRICES = {
+  'carhartt t-shirt / dickies t-shirt / polo round neck': 3.50,
+  'polo & lacoste collar t-shirt': 4.50,
+  'mix brand t-shirt': 1.40,
+  'ralph lauren shirts': 6.90,
+  'tommy cotton shirts': 2.00,
+  'harley ysl burberry lacoste carhartt dickies patagonia shirt': 4.50,
+  'mix branded shirts': 1.50,
+  'carhartt / dickies pant': 6.00,
+  'mix brand sports track pant': 3.30,
+  'mix brand parachute track pant': 3.30,
+  'premium brand jacket': 13.00,
+  'mix branded heavy jacket': 4.50,
+  'tnf jacket': 8.50,
+  'columbia jacket': 4.50,
+  'mix brand parachute track jacket': 4.50,
+  'mix brand sports track jacket': 4.50,
+  'carhartt & polo sweatshirt': 7.60,
+  'tnf fleeces': 6.00,
+  'tommy ladies & mens sweater': 2.90,
+  'funky pattern sweater': 2.00,
+  'funky pattren sweater': 2.00,
+  'mix brand fleeces': 3.50,
+  'base ball collage jacket': 4.50,
+  'hip hop jeans': 6.20,
+  'levis denim jacket': 7.00,
+  'nascar jackets': 15.00,
+  'nascar jakcets': 15.00,
+  'burberry scarves': 3.00,
+  'mix brand polo carhartt dickies short': 4.00,
+  'coogi style sweater': 12.50,
+  'columbia fleece': 3.50,
+  'columbia fleeces': 3.50,
+  'mix brand sweatshirts': 3.20,
+  'mix brand swaetshirts': 3.20,
+  'mix branded sweatshirt': 3.20,
+  'burberry ysl sweaters': 8.00,
+  'burburry ysl sweaters': 8.00,
+  'burberry ysl sweater': 8.00,
+  'company logo track jacket': 6.70,
+  'carhartt rework jackets': 12.00,
+  'carhartt rework jacket': 12.00,
+  'mix 80s 90s': 4.50
+};
+
+function _liNormName(name) {
+  return String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function _liCurSym(cur) {
+  const c = (cur || 'EUR').toUpperCase();
+  if (c === 'EUR') return '€';
+  if (c === 'USD') return '$';
+  if (c === 'GBP') return '£';
+  return c + ' ';
+}
+
+function _liFmtMoney(val, cur) {
+  return `${_liCurSym(cur)}${(Number(val) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+async function seedJorgeMunozPricesIfNeeded(o) {
+  if (!o) return;
+  const isJorge = (o.order_no || '').toUpperCase() === 'ORD-2026-00003'
+    || ((o.customer_name || '').toLowerCase().includes('jorge') && (o.country || '').toLowerCase().includes('spain'));
+  if (!isJorge) return;
+
+  const items = orderItemsList.filter(i => i.order_id == o.id);
+  const toUpdate = [];
+  items.forEach(it => {
+    const existingPrice = parseFloat(it.unit_price) || 0;
+    if (existingPrice > 0) return;
+    const key = _liNormName(it.item_name);
+    const matchedPrice = JORGE_MUNOZ_SPAIN_PRICES[key];
+    if (matchedPrice > 0) {
+      it.unit_price = matchedPrice;
+      toUpdate.push({ id: it.id, price: matchedPrice });
+    }
+  });
+
+  if (!toUpdate.length) return;
+  if (!o.currency || o.currency !== 'EUR') {
+    o.currency = 'EUR';
+    try { await sbUpdate('orders', o.id, { currency: 'EUR' }); } catch (e) {}
+  }
+  saveLocalCaches();
+  renderLiveInvoiceTab();
+  for (const u of toUpdate) {
+    try { await sbUpdate('order_items', u.id, { unit_price: u.price, updated_at: new Date().toISOString() }); } catch (e) {}
+  }
+  showToast(`Loaded ${toUpdate.length} prices from Jorge Munoz Spain sheet (€)`);
+}
+
+let liPricesDirty = false;
+
+function renderLiveInvoiceTab() {
+  if (!canViewLiveInvoice()) return;
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  const cur = (o.currency || 'EUR').toUpperCase();
+  const locked = isOrderDispatchedLocked(o);
+  const curSel = document.getElementById('liCurrencySelect');
+  if (curSel) { curSel.value = cur; curSel.disabled = locked; }
+
+  const items = orderItemsList.filter(i => i.order_id == o.id);
+  const tbody = document.getElementById('liPricesTbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = items.map((it, idx) => {
+    const req = parseInt(it.req_pcs, 10) || 0;
+    const ready = parseInt(it.packed_pcs, 10) || parseInt(it.checked_pcs, 10) || parseInt(it.graded_pcs, 10) || 0;
+    const cappedReady = Math.min(ready, req > 0 ? req : ready);
+    const price = parseFloat(it.unit_price) || 0;
+    const orderVal = req * price;
+    const readyVal = cappedReady * price;
+    const pendingVal = Math.max(0, orderVal - readyVal);
+    const pct = orderVal > 0 ? Math.min(100, Math.round((readyVal / orderVal) * 100)) : (req > 0 ? Math.min(100, Math.round((cappedReady / req) * 100)) : 0);
+
+    return `
+      <tr data-li-item-id="${it.id}" data-req="${req}" data-ready="${cappedReady}" data-name="${escapeHtml(_liNormName(it.item_name))}">
+        <td style="text-align:center;color:#64748b;font-weight:700;">${idx + 1}</td>
+        <td>
+          <div style="font-weight:800;color:#0f172a;font-size:12px;">${escapeHtml(it.item_name)}</div>
+          <div style="font-size:10.5px;color:#64748b;">${escapeHtml(it.category || 'Grade A')}${it.size_spec ? ' • ' + escapeHtml(it.size_spec) : ''}</div>
+        </td>
+        <td style="text-align:right;font-weight:700;color:#334155;">${req.toLocaleString()}</td>
+        <td style="text-align:right;font-weight:800;color:#059669;">${cappedReady.toLocaleString()}</td>
+        <td style="text-align:center;">
+          <input type="number" step="0.01" min="0" class="track-input li-price-input" value="${price > 0 ? price.toFixed(2) : ''}" placeholder="0.00" ${locked ? 'disabled' : ''} oninput="onLiveInvoicePriceInput(this)">
+        </td>
+        <td class="li-row-order-val" style="text-align:right;font-weight:700;color:#0f2744;">${_liFmtMoney(orderVal, cur)}</td>
+        <td class="li-row-ready-val" style="text-align:right;font-weight:800;color:#059669;background:#f0fdf4;">${_liFmtMoney(readyVal, cur)}</td>
+        <td class="li-row-pending-val" style="text-align:right;font-weight:700;color:${pendingVal > 0 ? '#b45309' : '#059669'};">${_liFmtMoney(pendingVal, cur)}</td>
+        <td class="li-row-pct" style="text-align:center;font-weight:800;color:#064e3b;">${pct}%</td>
+      </tr>
+    `;
+  }).join('');
+
+  liPricesDirty = false;
+  const badge = document.getElementById('liUnsavedBadge');
+  if (badge) { badge.textContent = 'All prices saved'; badge.style.color = '#059669'; }
+  recalcLiveInvoiceTotals();
+  filterLiveInvoiceItems();
+}
+
+function onLiveInvoicePriceInput(inp) {
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  const cur = (o.currency || 'EUR').toUpperCase();
+  const tr = inp.closest('tr');
+  if (!tr) return;
+  const req = parseInt(tr.getAttribute('data-req'), 10) || 0;
+  const ready = parseInt(tr.getAttribute('data-ready'), 10) || 0;
+  const price = parseFloat(inp.value) || 0;
+
+  const itemId = tr.getAttribute('data-li-item-id');
+  const it = orderItemsList.find(x => x.id == itemId);
+  if (it) it.unit_price = price;
+
+  const orderVal = req * price;
+  const readyVal = ready * price;
+  const pendingVal = Math.max(0, orderVal - readyVal);
+  const pct = orderVal > 0 ? Math.min(100, Math.round((readyVal / orderVal) * 100)) : 0;
+
+  tr.querySelector('.li-row-order-val').textContent = _liFmtMoney(orderVal, cur);
+  tr.querySelector('.li-row-ready-val').textContent = _liFmtMoney(readyVal, cur);
+  const pendEl = tr.querySelector('.li-row-pending-val');
+  pendEl.textContent = _liFmtMoney(pendingVal, cur);
+  pendEl.style.color = pendingVal > 0 ? '#b45309' : '#059669';
+  tr.querySelector('.li-row-pct').textContent = `${pct}%`;
+
+  tr.classList.add('wi-row-dirty');
+  liPricesDirty = true;
+  const badge = document.getElementById('liUnsavedBadge');
+  if (badge) { badge.textContent = '● Unsaved price changes'; badge.style.color = '#b45309'; }
+  recalcLiveInvoiceTotals();
+}
+
+function recalcLiveInvoiceTotals() {
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  const cur = (o.currency || 'EUR').toUpperCase();
+  const items = orderItemsList.filter(i => i.order_id == o.id);
+
+  let totReq = 0, totReady = 0, totOrderVal = 0, totReadyVal = 0, priced = 0;
+  items.forEach(it => {
+    const req = parseInt(it.req_pcs, 10) || 0;
+    const rawReady = parseInt(it.packed_pcs, 10) || parseInt(it.checked_pcs, 10) || parseInt(it.graded_pcs, 10) || 0;
+    const ready = Math.min(rawReady, req > 0 ? req : rawReady);
+    const price = parseFloat(it.unit_price) || 0;
+    if (price > 0) priced++;
+    totReq += req;
+    totReady += ready;
+    totOrderVal += req * price;
+    totReadyVal += ready * price;
+  });
+  const totPendingVal = Math.max(0, totOrderVal - totReadyVal);
+  const valPct = totOrderVal > 0 ? Math.min(100, Math.round((totReadyVal / totOrderVal) * 100)) : 0;
+
+  const strip = document.getElementById('liKpiStrip');
+  if (strip) {
+    strip.innerHTML = `
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0f2744;border-radius:8px;padding:10px 12px;">
+        <div style="font-size:10px;font-weight:800;color:#64748b;letter-spacing:0.6px;">TOTAL ORDER VALUE</div>
+        <div style="font-size:18px;font-weight:900;color:#0f2744;margin-top:2px;">${_liFmtMoney(totOrderVal, cur)}</div>
+        <div style="font-size:10.5px;color:#64748b;">${totReq.toLocaleString()} pcs ordered</div>
+      </div>
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid #064e3b;border-radius:8px;padding:10px 12px;">
+        <div style="font-size:10px;font-weight:800;color:#065f46;letter-spacing:0.6px;">READY VALUE (${valPct}%)</div>
+        <div style="font-size:18px;font-weight:900;color:#064e3b;margin-top:2px;">${_liFmtMoney(totReadyVal, cur)}</div>
+        <div style="font-size:10.5px;color:#047857;">${totReady.toLocaleString()} pcs ready</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #d4a017;border-radius:8px;padding:10px 12px;">
+        <div style="font-size:10px;font-weight:800;color:#92400e;letter-spacing:0.6px;">PENDING VALUE</div>
+        <div style="font-size:18px;font-weight:900;color:#b45309;margin-top:2px;">${_liFmtMoney(totPendingVal, cur)}</div>
+        <div style="font-size:10.5px;color:#b45309;">${Math.max(0, totReq - totReady).toLocaleString()} pcs remaining</div>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #10b981;border-radius:8px;padding:10px 12px;">
+        <div style="font-size:10px;font-weight:800;color:#065f46;letter-spacing:0.6px;">PRICED ARTICLES</div>
+        <div style="font-size:18px;font-weight:900;color:#059669;margin-top:2px;">${priced} / ${items.length}</div>
+        <div style="font-size:10.5px;color:#047857;">Currency: ${cur} (${_liCurSym(cur).trim()})</div>
+      </div>
+    `;
+  }
+
+  const tfoot = document.getElementById('liPricesTfoot');
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr style="background:#d1fae5;font-weight:900;color:#064e3b;border-top:2px solid #064e3b;">
+        <td colspan="2" style="text-align:right;padding:8px 10px;">TOTAL (${items.length} ITEMS):</td>
+        <td style="text-align:right;padding:8px;">${totReq.toLocaleString()}</td>
+        <td style="text-align:right;padding:8px;">${totReady.toLocaleString()}</td>
+        <td style="text-align:center;padding:8px;">-</td>
+        <td style="text-align:right;padding:8px;">${_liFmtMoney(totOrderVal, cur)}</td>
+        <td style="text-align:right;padding:8px;">${_liFmtMoney(totReadyVal, cur)}</td>
+        <td style="text-align:right;padding:8px;color:#92400e;">${_liFmtMoney(totPendingVal, cur)}</td>
+        <td style="text-align:center;padding:8px;">${valPct}%</td>
+      </tr>
+    `;
+  }
+}
+
+function filterLiveInvoiceItems() {
+  const q = _liNormName(document.getElementById('liSearchInput')?.value || '');
+  document.querySelectorAll('#liPricesTbody tr').forEach(tr => {
+    const name = tr.getAttribute('data-name') || '';
+    tr.style.display = (!q || name.includes(q)) ? '' : 'none';
+  });
+}
+
+async function onLiveInvoiceCurrencyChange(newCur) {
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  if (isOrderDispatchedLocked(o)) { showToast('Order is locked after dispatch', true); return; }
+  o.currency = newCur;
+  try { await sbUpdate('orders', o.id, { currency: newCur, updated_at: new Date().toISOString() }); } catch (e) {}
+  saveLocalCaches();
+  renderLiveInvoiceTab();
+  showToast(`Currency updated to ${newCur}`);
+}
+
+let _liIsSavingPrices = false;
+async function saveAllLiveInvoicePrices() {
+  if (_liIsSavingPrices) return;
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  if (isOrderDispatchedLocked(o)) { showToast('Order is locked after dispatch', true); return; }
+
+  const allRows = [...document.querySelectorAll('#liPricesTbody tr')];
+  const dirtyRows = allRows.filter(tr => tr.classList.contains('wi-row-dirty'));
+  const targetRows = dirtyRows.length ? dirtyRows : allRows;
+  if (!targetRows.length) return;
+
+  _liIsSavingPrices = true;
+  const btn = document.getElementById('liSavePricesBtn');
+  const prevText = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+
+  const now = new Date().toISOString();
+  const tasks = [];
+  for (const tr of targetRows) {
+    const id = tr.getAttribute('data-li-item-id');
+    const it = orderItemsList.find(x => x.id == id);
+    if (!it) continue;
+    const price = parseFloat(tr.querySelector('.li-price-input')?.value) || 0;
+    it.unit_price = price;
+    tasks.push(sbUpdate('order_items', it.id, { unit_price: price, updated_at: now }));
+  }
+  await Promise.allSettled(tasks);
+
+  targetRows.forEach(tr => {
+    tr.classList.remove('wi-row-dirty');
+    tr.classList.remove('wi-row-saved');
+    void tr.offsetWidth;
+    tr.classList.add('wi-row-saved');
+  });
+
+  saveLocalCaches();
+  liPricesDirty = false;
+  const badge = document.getElementById('liUnsavedBadge');
+  if (badge) { badge.textContent = '✓ All prices saved'; badge.style.color = '#059669'; }
+  appendOrderLog(o.id, 'Live Invoice Prices Saved', `Updated unit prices (${o.currency || 'EUR'}) for ${targetRows.length} item(s)`).catch(() => {});
+
+  _liIsSavingPrices = false;
+  if (btn) { btn.disabled = false; btn.textContent = '✓ Saved!'; setTimeout(() => { btn.textContent = prevText || '💾 Save All Prices'; }, 1200); }
+  showToast(`Saved ${targetRows.length} price${targetRows.length === 1 ? '' : 's'} instantly`);
+}
+
+function exportCurrentUpdatedInvoicePdf() {
+  if (!activeWorkspaceOrderId) return;
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  const items = orderItemsList.filter(i => i.order_id == o.id);
+  previewDocument(buildOrderUpdatedInvoicePdf(o, items), `Updated Invoice - ${o.order_no}`);
+}
+
+function exportCurrentReadyValueInvoicePdf() {
+  if (!activeWorkspaceOrderId) return;
+  const o = ordersList.find(x => x.id == activeWorkspaceOrderId);
+  if (!o) return;
+  const items = orderItemsList.filter(i => i.order_id == o.id);
+  previewDocument(buildOrderReadyValueInvoicePdf(o, items), `Ready Value Invoice - ${o.order_no}`);
+}
+
+// Fast Excel-style Enter key navigation across item & price rows
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const el = e.target;
+  if (!el || !el.matches('#wsItemsTbody input, #liPricesTbody .li-price-input')) return;
+  e.preventDefault();
+  const cls = ['wi-graded', 'wi-repair', 'wi-wash', 'wi-checked', 'wi-packed', 'wi-weight', 'wi-bales', 'wi-remarks', 'li-price-input'].find(c => el.classList.contains(c));
+  if (!cls) return;
+  let nextTr = el.closest('tr')?.nextElementSibling;
+  while (nextTr && nextTr.style.display === 'none') nextTr = nextTr.nextElementSibling;
+  const nextInp = nextTr?.querySelector(`.${cls}:not(:disabled)`);
+  if (nextInp) { nextInp.focus(); if (nextInp.select) nextInp.select(); }
+});
 
 document.addEventListener('DOMContentLoaded', initOrdersPage);
 </script>

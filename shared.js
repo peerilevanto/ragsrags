@@ -889,10 +889,10 @@ function toggleDoubleNav() {
   const labelEl = container.querySelector('.nav-fold-handle span.toggle-label');
   const arrowEl = container.querySelector('.nav-fold-handle span.toggle-arrow');
   if (labelEl) {
-    labelEl.textContent = isFolded ? 'Show Operations Deck (Petty Cash, Bells, Customer, Media)' : 'Fold Operations Deck';
+    labelEl.textContent = isFolded ? 'SHOW OPERATIONS DECK' : 'OPERATIONS DECK';
   }
   if (arrowEl) {
-    arrowEl.textContent = isFolded ? 'Ã¢â€“Â²' : 'Ã¢â€“Â¼';
+    arrowEl.textContent = isFolded ? '▴' : '▾';
   }
 }
 
@@ -902,7 +902,8 @@ function toggleFinanceNav() {
   const arrow = document.getElementById('financeArrow');
   if (!tier) return;
   const isHidden = tier.classList.toggle('finance-folded');
-  if (arrow) arrow.textContent = isHidden ? 'Ã¢â€“Â¼' : 'Ã¢â€“Â²';
+  if (arrow) arrow.textContent = isHidden ? '▾' : '▴';
+  document.body.classList.toggle('nav-finance-open', !isHidden);
   localStorage.setItem('rh_finance_folded', isHidden ? '1' : '0');
 }
 
@@ -941,8 +942,9 @@ function renderDoubleNav(activeId) {
 
   const isSuperUserRole = (role === 'super_user' || role === 'special');
 
-  // 1. SUPER USER: Double foldable deck with all 10 modules
+  // 1. SUPER USER: Luxury 3-tier foldable executive command dock
   if (isSuperUserRole) {
+    container.classList.add('luxury-su-nav');
     const isSecondaryActive = ['customer', 'petty_cash', 'bells', 'media', 'orders', 'repairer'].includes(activeId);
     let isFolded = localStorage.getItem('rh_nav_folded') === '1';
 
@@ -965,13 +967,15 @@ function renderDoubleNav(activeId) {
     if (isFinanceActive) {
       isFinanceFolded = false;
     }
+    document.body.classList.toggle('nav-finance-open', !isFinanceFolded);
 
     container.innerHTML = `
       <!-- Finance Fold / Unfold Handle -->
-      <div class="nav-fold-handle" onclick="toggleFinanceNav()" title="Click to Fold or Expand Finance Deck" style="background:linear-gradient(90deg,#0c4a6e,#0f172a);color:#7dd3fc;border-bottom:1px solid #1e3a5f;">
-        <span class="toggle-arrow" style="font-size:9px" id="financeArrow">${isFinanceFolded ? 'Ã¢â€“Â¼' : 'Ã¢â€“Â²'}</span>
-        <span style="font-weight:800;letter-spacing:0.5px;font-size:10px;color:#e0f2fe">FINANCE DECK</span>
-        <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(14,165,233,0.2);color:#38bdf8;font-size:9px;font-weight:700">SUPPLIERS, BUYERS &amp; EXPENSES</span>
+      <div class="nav-fold-handle su-handle-finance" onclick="toggleFinanceNav()" title="Click to Fold or Expand Finance Deck">
+        <span class="su-deck-dot cyan"></span>
+        <span class="toggle-arrow" id="financeArrow">${isFinanceFolded ? '▾' : '▴'}</span>
+        <span class="su-handle-title">FINANCE DECK</span>
+        <span class="su-handle-pill cyan">SUPPLIERS &bull; BUYERS &bull; EXPENSES</span>
       </div>
 
       <!-- Tier 3: Finance Foldable Deck -->
@@ -991,10 +995,11 @@ function renderDoubleNav(activeId) {
       </div>
 
       <!-- Fold / Unfold Handle -->
-      <div class="nav-fold-handle" onclick="toggleDoubleNav()" title="Click to Fold or Expand Operations Deck">
-        <span class="toggle-arrow" style="font-size:9px">${isFolded ? 'Ã¢â€“Â²' : 'Ã¢â€“Â¼'}</span>
-        <span class="toggle-label">${isFolded ? 'Show Operations Deck (Orders, Repairer, Petty Cash, Bells, Customer, Media)' : 'Fold Operations Deck'}</span>
-        <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(136,19,55,0.08);color:var(--burgundy);font-size:9px;font-weight:700">6 TABS</span>
+      <div class="nav-fold-handle su-handle-ops" onclick="toggleDoubleNav()" title="Click to Fold or Expand Operations Deck">
+        <span class="su-deck-dot gold"></span>
+        <span class="toggle-arrow">${isFolded ? '▴' : '▾'}</span>
+        <span class="toggle-label su-handle-title">${isFolded ? 'SHOW OPERATIONS DECK' : 'OPERATIONS DECK'}</span>
+        <span class="su-handle-pill gold">6 MODULES</span>
       </div>
 
       <!-- Tier 2: Operations & Catalog Foldable Deck -->
@@ -1217,6 +1222,7 @@ function renderDoubleNav(activeId) {
         ${tierItems}
       </div>
     `;
+    container.classList.add('luxury-staff-nav');
   }
 }
 

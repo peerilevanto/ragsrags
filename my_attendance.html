@@ -49,6 +49,143 @@
   color: var(--text-main);
   margin-top: 2px;
 }
+
+/* ═══ LUXURY SALARY & LOAN STATEMENT CARD ═══ */
+.lux-sal-card {
+  position: relative;
+  background: linear-gradient(145deg, #1b050d 0%, #4c0519 48%, #70102d 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.52);
+  border-radius: 18px;
+  padding: 18px 16px 16px;
+  color: #fff;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 16px 34px -12px rgba(76, 5, 25, 0.55), 0 2px 12px rgba(212, 175, 55, 0.14);
+}
+.lux-sal-card::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -18%;
+  width: 210px;
+  height: 210px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+}
+.lux-sal-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fde68a;
+  margin-bottom: 10px;
+}
+.lux-sal-badge {
+  background: rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #fef3c7;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+.lux-sal-net-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.lux-sal-net-val {
+  font-size: 30px;
+  font-weight: 900;
+  color: #fde68a;
+  letter-spacing: -0.6px;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+.lux-sal-net-val span {
+  font-size: 14px;
+  font-weight: 800;
+  color: rgba(254, 243, 199, 0.82);
+  margin-right: 4px;
+}
+.lux-sal-rule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.55), rgba(255, 255, 255, 0.1), transparent);
+  margin: 12px 0;
+}
+.lux-sal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lux-sal-box {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 11px;
+  padding: 9px 11px;
+  backdrop-filter: blur(8px);
+}
+.lux-sal-box-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: rgba(255, 255, 255, 0.68);
+}
+.lux-sal-box-val {
+  font-size: 14px;
+  font-weight: 900;
+  margin-top: 3px;
+  color: #fff;
+}
+.lux-sal-box-val.emerald { color: #6ee7b7; }
+.lux-sal-box-val.rose { color: #fda4af; }
+.lux-sal-box-val.amber { color: #fcd34d; }
+.lux-loan-strip {
+  margin-top: 10px;
+  background: rgba(15, 23, 42, 0.46);
+  border: 1px solid rgba(253, 164, 175, 0.3);
+  border-radius: 11px;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+.lux-loan-history {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.lux-loan-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 11.5px;
+}
+.lux-loan-row:last-child { border-bottom: none; }
+.lux-loan-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+.lux-loan-tag.loan { background: #fee2e2; color: #b91c1c; }
+.lux-loan-tag.advance { background: #fef3c7; color: #92400e; }
+.lux-loan-tag.repayment { background: #d1fae5; color: #065f46; }
 </style>
 </head>
 <body>
@@ -125,6 +262,56 @@
       </div>
     </div>
 
+    <!-- Luxury Salary & Loan Deduction Statement Card -->
+    <div id="salaryLuxurySection" style="display:none;">
+      <div class="lux-sal-card">
+        <div class="lux-sal-eyebrow">
+          <span>&#10022; My Monthly Salary Account</span>
+          <span class="lux-sal-badge" id="salMonthBadge">—</span>
+        </div>
+        <div class="lux-sal-net-label">Final Net Salary Payable</div>
+        <div class="lux-sal-net-val" id="salNetPayable"><span>PKR</span>0</div>
+        <div class="lux-sal-rule"></div>
+        <div class="lux-sal-grid">
+          <div class="lux-sal-box">
+            <div class="lux-sal-box-lbl">Base Salary</div>
+            <div class="lux-sal-box-val" id="salBase">PKR 0</div>
+          </div>
+          <div class="lux-sal-box">
+            <div class="lux-sal-box-lbl">+ Overtime Pay</div>
+            <div class="lux-sal-box-val emerald" id="salOT">+ PKR 0</div>
+          </div>
+          <div class="lux-sal-box">
+            <div class="lux-sal-box-lbl">&minus; Absent / Half Ded.</div>
+            <div class="lux-sal-box-val amber" id="salAbsentDed">&minus; PKR 0</div>
+          </div>
+          <div class="lux-sal-box">
+            <div class="lux-sal-box-lbl">&minus; Loan Deduction</div>
+            <div class="lux-sal-box-val rose" id="salLoanDed">&minus; PKR 0</div>
+          </div>
+        </div>
+        <div class="lux-loan-strip">
+          <div>
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.68);font-weight:700;">Active Loan Balance</div>
+            <div style="font-size:13px;font-weight:900;color:#fda4af;margin-top:1px;" id="salLoanBal">PKR 0</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:9px;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.68);font-weight:700;">After This Month</div>
+            <div style="font-size:13px;font-weight:900;color:#fde68a;margin-top:1px;" id="salLoanAfter">PKR 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loan & Advance History Card -->
+      <div class="lux-loan-history" id="loanHistoryCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--text-main);">Loan &amp; Advance Ledger</div>
+          <span class="chip red" id="loanCountBadge" style="font-size:10px;">0 entries</span>
+        </div>
+        <div id="myLoanHistoryList"></div>
+      </div>
+    </div>
+
     <!-- Daily Log Section -->
     <div class="sec-head">
       <div class="sec-title">Daily Attendance & Hours Log</div>
@@ -150,6 +337,9 @@ if (!requireAuth()) {
 
 let currentUser = null;
 let allRecords = [];
+let allEmployees = [];
+let allLoans = [];
+let myEmpProfile = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
   showLoader();
@@ -193,10 +383,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('yearSelect').value = now.getFullYear();
 
   try {
-    const data = await sbGet('attendance_records');
-    allRecords = (data && data.length) ? data : getLocalTable('attendance_records');
+    const [attData, empData, loanData] = await Promise.all([
+      sbGet('attendance_records').catch(() => []),
+      sbGet('employees').catch(() => []),
+      sbGet('employee_loans').catch(() => [])
+    ]);
+    allRecords = (attData && attData.length) ? attData : getLocalTable('attendance_records');
+    allEmployees = (empData && empData.length) ? empData : DEFAULT_EMPLOYEES;
+    allLoans = (loanData && loanData.length) ? loanData : getLocalTable('employee_loans');
   } catch(e) {
     allRecords = getLocalTable('attendance_records');
+    allEmployees = DEFAULT_EMPLOYEES;
+    allLoans = getLocalTable('employee_loans');
+  }
+
+  // Match logged-in user to their employee record for base salary & loans
+  if (currentUser) {
+    const uName = (currentUser.username || '').trim().toLowerCase();
+    const fullName = (currentUser.name || '').trim().toLowerCase();
+    myEmpProfile = allEmployees.find(e =>
+      (e.id && currentUser.id && e.id === currentUser.id) ||
+      (e.username && uName && e.username.trim().toLowerCase() === uName) ||
+      (e.name && fullName && e.name.trim().toLowerCase() === fullName)
+    ) || null;
   }
 
   renderMyAttendance();
@@ -209,11 +418,13 @@ function renderMyAttendance() {
   const y = parseInt(document.getElementById('yearSelect').value);
   const mPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
 
-  // Filter records specifically for this employee (matching id, username, or exact name)
+  // Filter records specifically for this employee (matching employee id, user id, username, or exact name)
   const myRecs = allRecords.filter(r => {
     const matchUser = (
+      (myEmpProfile && r.employee_id && r.employee_id === myEmpProfile.id) ||
       (r.employee_id && currentUser.id && r.employee_id === currentUser.id) ||
       (r.employee_name && currentUser.name && r.employee_name.toLowerCase().trim() === currentUser.name.toLowerCase().trim()) ||
+      (myEmpProfile && r.employee_name && r.employee_name.toLowerCase().trim() === myEmpProfile.name.toLowerCase().trim()) ||
       (r.username && currentUser.username && r.username.toLowerCase().trim() === currentUser.username.toLowerCase().trim())
     );
     return matchUser && r.date && r.date.startsWith(mPrefix);
@@ -261,6 +472,91 @@ function renderMyAttendance() {
   document.getElementById('statEfficiency').textContent = totalDays > 0 ? eff + '%' : '—';
 
   document.getElementById('logSummary').textContent = `${activeRecs.length} logged shift days`;
+
+  // ── Luxury Salary & Loan Deduction Calculation (matches employees.html payroll) ──
+  const salSec = document.getElementById('salaryLuxurySection');
+  if (salSec) {
+    const daysInMonth = new Date(y, m + 1, 0).getDate() || 30;
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const baseSalary = myEmpProfile ? (parseFloat(myEmpProfile.salary) || 0) : 0;
+    const hourlyRate = baseSalary > 0 ? (baseSalary / (daysInMonth * 10)) : 0;
+    const otPay = Math.round(totalOT * hourlyRate);
+    const absentDeduction = baseSalary > 0 ? Math.round((baseSalary / daysInMonth) * (absentDays + (halfDays * 0.5))) : 0;
+
+    // Match loan records for this employee
+    const empId = myEmpProfile ? myEmpProfile.id : (currentUser.id || '');
+    const empNameLower = (myEmpProfile ? myEmpProfile.name : (currentUser.name || '')).trim().toLowerCase();
+    const myLoansAll = allLoans.filter(l => {
+      const lId = l.employee_id || '';
+      const lName = (l.employee_name || '').trim().toLowerCase();
+      return (empId && lId === empId) || (currentUser.id && lId === currentUser.id) || (empNameLower && lName === empNameLower);
+    });
+    const myLoansUpToMonth = myLoansAll.filter(l => !l.date || l.date.slice(0, 7) <= mPrefix);
+
+    let given = 0, repaid = 0, monthlyDed = 0;
+    myLoansUpToMonth.forEach(r => {
+      const amt = parseFloat(r.amount) || 0;
+      if (r.type === 'repayment') {
+        repaid += amt;
+      } else {
+        given += amt;
+        const md = parseFloat(r.monthly_deduction) || 0;
+        if (md > 0 && (r.type === 'loan' || (r.date && r.date.slice(0, 7) === mPrefix))) {
+          monthlyDed += md;
+        }
+      }
+    });
+    const loanBalance = Math.max(0, given - repaid);
+    const loanDeduction = loanBalance > 0 ? Math.min(loanBalance, monthlyDed) : 0;
+    const remainingLoan = Math.max(0, loanBalance - loanDeduction);
+    const netPayable = Math.max(0, Math.round(baseSalary + otPay - absentDeduction - loanDeduction));
+
+    salSec.style.display = 'block';
+    document.getElementById('salMonthBadge').textContent = `${monthNames[m]} ${y}`;
+    document.getElementById('salNetPayable').innerHTML = `<span>PKR</span>${netPayable.toLocaleString()}`;
+    document.getElementById('salBase').textContent = `PKR ${Math.round(baseSalary).toLocaleString()}`;
+    document.getElementById('salOT').textContent = `+ PKR ${otPay.toLocaleString()}`;
+    document.getElementById('salAbsentDed').textContent = absentDeduction > 0 ? `− PKR ${absentDeduction.toLocaleString()}` : 'PKR 0';
+    document.getElementById('salLoanDed').textContent = loanDeduction > 0 ? `− PKR ${loanDeduction.toLocaleString()}` : 'PKR 0';
+    document.getElementById('salLoanBal').textContent = `PKR ${Math.round(loanBalance).toLocaleString()}`;
+    document.getElementById('salLoanAfter').textContent = `PKR ${Math.round(remainingLoan).toLocaleString()}`;
+
+    const histCard = document.getElementById('loanHistoryCard');
+    const histList = document.getElementById('myLoanHistoryList');
+    const countBadge = document.getElementById('loanCountBadge');
+    if (histCard && histList) {
+      const sortedLoans = myLoansAll.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      if (sortedLoans.length > 0) {
+        histCard.style.display = 'block';
+        if (countBadge) countBadge.textContent = `${sortedLoans.length} entr${sortedLoans.length === 1 ? 'y' : 'ies'}`;
+        histList.innerHTML = sortedLoans.map(l => {
+          const isRepay = l.type === 'repayment';
+          const isAdv = l.type === 'advance';
+          const tagCls = isRepay ? 'repayment' : (isAdv ? 'advance' : 'loan');
+          const tagLbl = isRepay ? 'Repaid' : (isAdv ? 'Advance' : 'Loan');
+          const amt = Math.round(parseFloat(l.amount) || 0);
+          const md = Math.round(parseFloat(l.monthly_deduction) || 0);
+          const cleanLoanNote = (l.notes || '').replace(/\[(?:SETTLED|MONTH_SETTLE):[^\]]+\]\s*/g, '');
+          return `
+            <div class="lux-loan-row">
+              <div>
+                <div><span class="lux-loan-tag ${tagCls}">${tagLbl}</span><strong>${escapeHtml(l.date || '-')}</strong></div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">
+                  ${escapeHtml(cleanLoanNote || (isRepay ? 'Loan repayment received' : 'Recorded by management'))}
+                  ${(!isRepay && md > 0) ? ` &bull; Deduct: PKR ${md.toLocaleString()}/mo` : ''}
+                </div>
+              </div>
+              <div style="font-weight:900;color:${isRepay ? '#059669' : '#b91c1c'};white-space:nowrap;">
+                ${isRepay ? '−' : '+'} PKR ${amt.toLocaleString()}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        histCard.style.display = 'none';
+      }
+    }
+  }
 
   // Render Daily Cards
   const container = document.getElementById('attendanceLogList');

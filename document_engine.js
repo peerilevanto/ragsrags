@@ -1982,128 +1982,273 @@ function buildOrderGraderSheetPdf(order, items) {
   return _docShell(`Grader Sheet - ${order.order_no || 'Order'}`, body, 'theme-supplier');
 }
 
+// ── Shared Helpers for Luxury Emerald & Gold Order Invoice / Progress PDFs ──
+function _liDestLabel(order) {
+  return [order.city, order.country]
+    .map(v => (v || '').trim())
+    .filter(Boolean)
+    .filter((v, i, arr) => arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i)
+    .join(', ') || '-';
+}
+
+function _liCurrencySymbol(cur) {
+  const c = (cur || 'EUR').toUpperCase();
+  if (c === 'EUR') return '€';
+  if (c === 'USD') return '$';
+  if (c === 'GBP') return '£';
+  return c + ' ';
+}
+
+function _liMoney(val, cur) {
+  const num = Number(val) || 0;
+  const sym = _liCurrencySymbol(cur);
+  return `${sym}${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function _liParsePcsPerSack(sizeSpec) {
+  const m = String(sizeSpec || '').match(/(\d+(?:\.\d+)?)\s*pcs\s*\/\s*(?:sack|sac|bale|bag)/i);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+function _liPaginateRows(list, firstMax = 14, midMax = 21, lastMaxWithClosing = 11) {
+  const pages = [];
+  if (!list.length) return [[]];
+  if (list.length <= lastMaxWithClosing) return [list];
+  pages.push(list.slice(0, firstMax));
+  let cursor = firstMax;
+  while (cursor < list.length) {
+    const rem = list.length - cursor;
+    if (rem <= lastMaxWithClosing) {
+      pages.push(list.slice(cursor));
+      cursor = list.length;
+    } else if (rem <= midMax) {
+      const splitAt = Math.max(1, rem - Math.min(7, lastMaxWithClosing - 2));
+      pages.push(list.slice(cursor, cursor + splitAt));
+      cursor += splitAt;
+    } else {
+      pages.push(list.slice(cursor, cursor + midMax));
+      cursor += midMax;
+    }
+  }
+  return pages;
+}
+
+function _liEmeraldHeader(title, docRef, dateStr, orderNo, pageNum, totalPages, subTag) {
+  const emerald = '#064e3b';
+  const gold = '#d4a017';
+  if (pageNum > 1) {
+    return `
+      <div style="border-top:3px solid ${emerald};border-bottom:1.5px solid ${gold};padding:5px 0 6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:10.5pt;font-weight:900;letter-spacing:1.1px;color:${emerald};">${RH_BRAND.name}</span>
+          <span style="color:${gold};font-weight:900;">|</span>
+          <span style="font-size:7.6pt;font-weight:800;color:#475569;letter-spacing:0.6px;text-transform:uppercase;">${_esc(title)}${subTag ? ' &bull; ' + _esc(subTag) : ''}</span>
+        </div>
+        <div style="font-size:7.5pt;font-weight:800;color:${emerald};white-space:nowrap;">
+          <span style="font-family:monospace;">${_esc(docRef)}</span>
+          <span style="margin-left:8px;background:${emerald};color:#fef3c7;padding:2px 7px;border-radius:3px;font-size:6.8pt;">PAGE ${pageNum} OF ${totalPages}</span>
+        </div>
+      </div>
+    `;
+  }
+  return `
+    <div style="background:${emerald};border-bottom:4px solid ${gold};border-radius:6px 6px 0 0;padding:12px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#ffffff;">
+      <div style="display:flex;align-items:center;gap:11px;">
+        <img src="${RH_BRAND.logoBase64}" alt="Rags Heaven" style="height:40px;width:auto;background:#ffffff;border-radius:5px;padding:3px;flex-shrink:0;">
+        <div>
+          <div style="font-size:15pt;font-weight:900;letter-spacing:1.6px;color:#ffffff;line-height:1.05;">${RH_BRAND.name}</div>
+          <div style="font-size:7.2pt;letter-spacing:1.1px;color:#fde68a;font-weight:700;text-transform:uppercase;margin-top:2px;">${RH_BRAND.tagline}</div>
+          <div style="font-size:6.9pt;color:#d1fae5;margin-top:1px;white-space:nowrap;">${RH_BRAND.address} &bull; Tel: ${RH_BRAND.phone}</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:13pt;font-weight:900;letter-spacing:1.1px;color:#ffffff;line-height:1.1;white-space:nowrap;">${_esc(title)}</div>
+        ${subTag ? `<div style="font-size:7.1pt;font-weight:800;color:#fde68a;letter-spacing:0.8px;text-transform:uppercase;margin-top:2px;white-space:nowrap;">${_esc(subTag)}</div>` : ''}
+        <div style="font-size:7.5pt;color:#ecfdf5;margin-top:3px;white-space:nowrap;font-family:monospace;">${_esc(orderNo || docRef)} &bull; ${_formatDate(dateStr)}</div>
+        ${totalPages > 1 ? `<div style="font-size:6.8pt;font-weight:800;color:#fde68a;margin-top:2px;">PAGE ${pageNum} OF ${totalPages}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
 function buildOrderCustomerProgressPdf(order, items, dispatches, options = {}) {
   order = order || {};
   items = items || [];
   dispatches = dispatches || [];
   const showPrices = Boolean(options.showPrices);
-  const cur = order.currency || 'EUR';
+  const cur = (order.currency || 'EUR').toUpperCase();
+  const emerald = '#064e3b';
+  const gold = '#d4a017';
+  const destLabel = _liDestLabel(order);
 
-  const totalReq = items.reduce((s, it) => s + (parseInt(it.req_pcs, 10) || 0), 0);
-  const totalReady = items.reduce((s, it) => s + (parseInt(it.checked_pcs, 10) || parseInt(it.graded_pcs, 10) || 0), 0);
-  const totalRemaining = Math.max(0, totalReq - totalReady);
-  const pct = totalReq > 0 ? Math.min(100, Math.round((totalReady / totalReq) * 100)) : 0;
-  const totalWeight = items.reduce((s, it) => s + (parseFloat(it.actual_weight_kg) || 0), 0) || (parseFloat(order.actual_weight_kg) || 0);
-  const totalBales = items.reduce((s, it) => s + (parseInt(it.bales_count, 10) || 0), 0) || (parseInt(order.total_bales, 10) || 0);
-
-  const itemRows = items.map((it, idx) => {
+  const normalized = items.map((it, idx) => {
     const req = parseInt(it.req_pcs, 10) || 0;
-    const ready = parseInt(it.checked_pcs, 10) || parseInt(it.graded_pcs, 10) || 0;
+    const ready = parseInt(it.packed_pcs, 10) || parseInt(it.checked_pcs, 10) || parseInt(it.graded_pcs, 10) || 0;
     const rem = Math.max(0, req - ready);
-    const itemPct = req > 0 ? Math.min(100, Math.round((ready / req) * 100)) : 0;
+    const pct = req > 0 ? Math.min(100, Math.round((ready / req) * 100)) : 0;
     const wt = parseFloat(it.actual_weight_kg) || 0;
+    const bales = parseInt(it.bales_count, 10) || 0;
     const price = parseFloat(it.unit_price) || 0;
+    return {
+      rowNo: idx + 1,
+      item_name: it.item_name || 'Article',
+      category: it.category || 'Grade A',
+      size_spec: (it.size_spec || '').trim(),
+      status: it.item_status || (ready >= req && req > 0 ? 'Complete' : (ready > 0 ? 'In Progress' : 'Pending')),
+      req, ready, rem, pct, wt, bales, price,
+      readyVal: ready * price,
+      orderVal: req * price
+    };
+  });
 
-    return `<tr>
-      <td class="center">${idx + 1}</td>
-      <td><strong>${_esc(it.item_name)}</strong>${it.size_spec ? '<div style="font-size:8pt;color:#64748b;">' + _esc(it.size_spec) + '</div>' : ''}</td>
-      <td class="center">${_esc(it.category || 'Grade A')}</td>
-      <td class="num">${req.toLocaleString()}</td>
-      <td class="num" style="color:#059669;font-weight:700;">${ready.toLocaleString()}</td>
-      <td class="num" style="color:${rem > 0 ? '#d97706' : '#059669'};">${rem.toLocaleString()}</td>
-      <td class="center" style="font-weight:700;">${itemPct}%</td>
-      <td class="num">${wt > 0 ? wt.toFixed(1) + ' kg' : '-'}</td>
-      ${showPrices ? `<td class="num">${price > 0 ? formatCurrency(ready * price, cur) : '-'}</td>` : ''}
-      <td class="center"><span style="font-size:8pt;font-weight:700;padding:2px 6px;border-radius:4px;background:#f1f5f9;">${_esc(it.item_status || 'Pending')}</span></td>
-    </tr>`;
-  }).join('');
+  const totalReq = normalized.reduce((s, it) => s + it.req, 0);
+  const totalReady = normalized.reduce((s, it) => s + it.ready, 0);
+  const totalRem = Math.max(0, totalReq - totalReady);
+  const overallPct = totalReq > 0 ? Math.min(100, Math.round((totalReady / totalReq) * 100)) : 0;
+  const totalWeight = normalized.reduce((s, it) => s + it.wt, 0) || (parseFloat(order.actual_weight_kg) || 0);
+  const totalBales = normalized.reduce((s, it) => s + it.bales, 0) || (parseInt(order.total_bales, 10) || 0);
+  const totalReadyVal = normalized.reduce((s, it) => s + it.readyVal, 0);
+  const totalOrderVal = normalized.reduce((s, it) => s + it.orderVal, 0);
 
-  const dispatchRows = dispatches.map(d => `
-    <tr>
-      <td style="font-family:monospace;font-weight:700;">${_esc(d.dispatch_no)}</td>
-      <td>${_formatDate(d.dispatch_date)}</td>
-      <td>${_esc(d.shipping_method || '-')}</td>
-      <td>${_esc(d.carrier_name || '-')}</td>
-      <td style="font-family:monospace;">${_esc(d.tracking_or_bl_no || '-')}</td>
-      <td class="center">${d.bales_count || 0}</td>
-      <td class="num">${(parseFloat(d.net_weight_kg) || 0).toFixed(1)} / ${(parseFloat(d.gross_weight_kg) || 0).toFixed(1)} kg</td>
-      <td class="center"><strong>${_esc(d.status || 'Preparing')}</strong></td>
-    </tr>
-  `).join('');
+  const pages = _liPaginateRows(normalized, 13, 21, 10);
+  const totalPages = pages.length;
 
-  const body = `
-    ${_renderHeader('ORDER PROGRESS REPORT', order.order_no || 'ORD', new Date().toISOString(), 'Customer Fulfillment Update &bull; ' + _esc(order.status || 'In Progress'))}
+  const renderThead = () => `
+    <thead>
+      <tr style="background:${emerald};color:#ffffff;border-bottom:2px solid ${gold};">
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.5pt;width:22px;">#</th>
+        <th style="padding:5.5px 7px;text-align:left;font-size:6.5pt;">ARTICLE / DESCRIPTION</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.5pt;width:48px;">GRADE</th>
+        <th style="padding:5.5px 6px;text-align:right;font-size:6.5pt;width:52px;">ORDERED</th>
+        <th style="padding:5.5px 6px;text-align:right;font-size:6.5pt;width:52px;">READY</th>
+        <th style="padding:5.5px 6px;text-align:right;font-size:6.5pt;width:52px;">PENDING</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.5pt;width:42px;">%</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.5pt;width:38px;">BALES</th>
+        ${showPrices ? `<th style="padding:5.5px 6px;text-align:right;font-size:6.5pt;width:68px;">READY VAL</th>` : `<th style="padding:5.5px 5px;text-align:right;font-size:6.5pt;width:52px;">WT (KG)</th>`}
+        <th style="padding:5.5px 5px;text-align:center;font-size:6.5pt;width:62px;">STATUS</th>
+      </tr>
+    </thead>
+  `;
 
-    <div class="party-box party-primary" style="margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-        <div>
-          <div style="font-size:8pt;color:#64748b;font-weight:700;text-transform:uppercase;">Prepared For</div>
-          <div class="party-name" style="color:#065f46;">${_esc(order.customer_name || 'Valued Customer')}</div>
-          <div class="party-detail">${order.customer_company ? '<strong>Company:</strong> ' + _esc(order.customer_company) + ' &bull; ' : ''}<strong>Destination:</strong> ${_esc([order.city, order.country].filter(Boolean).join(', ') || '-')}</div>
-        </div>
-        <div style="text-align:right;font-size:8.5pt;">
-          <div><strong>Order Date:</strong> ${_formatDate(order.order_date)}</div>
-          <div><strong>Target Dispatch:</strong> ${_formatDate(order.target_dispatch_date)}</div>
-          <div><strong>Current Stage:</strong> <span style="color:#059669;font-weight:800;">${_esc(order.status || 'Pending')}</span></div>
-        </div>
+  const renderRow = (it, idx) => {
+    const bg = idx % 2 === 1 ? 'background:#f8fafc;' : 'background:#ffffff;';
+    const stColor = it.ready >= it.req && it.req > 0 ? '#065f46' : (it.ready > 0 ? '#b45309' : '#64748b');
+    const stBg = it.ready >= it.req && it.req > 0 ? '#d1fae5' : (it.ready > 0 ? '#fef3c7' : '#f1f5f9');
+    return `
+      <tr style="${bg}page-break-inside:avoid;break-inside:avoid;">
+        <td style="padding:4.5px 4px;text-align:center;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;font-size:7.6pt;">${it.rowNo}</td>
+        <td style="padding:4.5px 7px;border-bottom:1px solid #e2e8f0;">
+          <div style="font-weight:800;color:#0f172a;font-size:8pt;line-height:1.2;">${_esc(it.item_name)}</div>
+          ${it.size_spec ? `<div style="font-size:6.7pt;color:#64748b;">${_esc(it.size_spec)}</div>` : ''}
+        </td>
+        <td style="padding:4.5px 4px;text-align:center;font-size:7.2pt;color:#334155;border-bottom:1px solid #e2e8f0;">${_esc(it.category)}</td>
+        <td style="padding:4.5px 6px;text-align:right;font-weight:700;color:#334155;border-bottom:1px solid #e2e8f0;font-size:7.8pt;white-space:nowrap;">${it.req.toLocaleString()}</td>
+        <td style="padding:4.5px 6px;text-align:right;font-weight:800;color:#059669;border-bottom:1px solid #e2e8f0;font-size:7.8pt;white-space:nowrap;">${it.ready.toLocaleString()}</td>
+        <td style="padding:4.5px 6px;text-align:right;font-weight:700;color:${it.rem > 0 ? '#b45309' : '#059669'};border-bottom:1px solid #e2e8f0;font-size:7.8pt;white-space:nowrap;">${it.rem.toLocaleString()}</td>
+        <td style="padding:4.5px 4px;text-align:center;font-weight:800;color:${emerald};border-bottom:1px solid #e2e8f0;font-size:7.6pt;">${it.pct}%</td>
+        <td style="padding:4.5px 4px;text-align:center;font-weight:700;color:#92400e;border-bottom:1px solid #e2e8f0;font-size:7.6pt;">${it.bales}</td>
+        ${showPrices
+          ? `<td style="padding:4.5px 6px;text-align:right;font-weight:800;color:${emerald};border-bottom:1px solid #e2e8f0;font-size:7.7pt;white-space:nowrap;">${it.price > 0 ? _liMoney(it.readyVal, cur) : '-'}</td>`
+          : `<td style="padding:4.5px 5px;text-align:right;color:#0369a1;font-weight:700;border-bottom:1px solid #e2e8f0;font-size:7.5pt;white-space:nowrap;">${it.wt > 0 ? it.wt.toFixed(1) : '-'}</td>`
+        }
+        <td style="padding:4.5px 4px;text-align:center;border-bottom:1px solid #e2e8f0;">
+          <span style="display:inline-block;padding:1.5px 5px;border-radius:3px;background:${stBg};color:${stColor};font-size:6.5pt;font-weight:800;white-space:nowrap;">${_esc(it.status)}</span>
+        </td>
+      </tr>
+    `;
+  };
+
+  const firstPageTop = `
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px;margin-bottom:9px;">
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid ${emerald};border-radius:5px;padding:8px 11px;font-size:8pt;line-height:1.45;">
+        <div style="font-size:6.6pt;font-weight:800;letter-spacing:0.9px;color:${gold};text-transform:uppercase;">Prepared For</div>
+        <div style="font-size:10.5pt;font-weight:900;color:${emerald};">${_esc(order.customer_name || 'Valued Customer')}</div>
+        ${order.customer_company ? `<div style="font-weight:700;color:#334155;">${_esc(order.customer_company)}</div>` : ''}
+        <div style="color:#475569;"><strong>Destination:</strong> ${_esc(destLabel)}</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid ${gold};border-radius:5px;padding:8px 11px;font-size:7.9pt;line-height:1.5;">
+        <div style="font-size:6.6pt;font-weight:800;letter-spacing:0.9px;color:${emerald};text-transform:uppercase;">Order Status Snapshot</div>
+        <div><strong>Order Date:</strong> ${_formatDate(order.order_date)} &bull; <strong>Target:</strong> ${_formatDate(order.target_dispatch_date)}</div>
+        <div><strong>Current Stage:</strong> <span style="color:${emerald};font-weight:900;">${_esc(order.status || 'In Progress')}</span></div>
+        <div><strong>Total Bales:</strong> ${totalBales.toLocaleString()} bales${totalWeight > 0 ? ' &bull; <strong>Wt:</strong> ' + totalWeight.toFixed(1) + ' kg' : ''}</div>
       </div>
     </div>
 
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span style="font-size:9.5pt;font-weight:800;color:#0f172a;">OVERALL ORDER COMPLETION</span>
-        <span style="font-size:12pt;font-weight:800;color:#059669;">${pct}% (${totalReady.toLocaleString()} / ${totalReq.toLocaleString()} pcs)</span>
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:9px 12px;margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:8pt;font-weight:900;letter-spacing:0.7px;color:${emerald};text-transform:uppercase;">Overall Order Completion</span>
+        <span style="font-size:10.5pt;font-weight:900;color:${emerald};">${overallPct}% &nbsp;(${totalReady.toLocaleString()} of ${totalReq.toLocaleString()} pcs ready)</span>
       </div>
-      <div style="width:100%;height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
-        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#059669,#10b981);"></div>
+      <div style="width:100%;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+        <div style="width:${overallPct}%;height:100%;background:linear-gradient(90deg,${emerald},#10b981);"></div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;text-align:center;">
-        <div><div style="font-size:7.5pt;color:#64748b;font-weight:700;">ORDERED</div><div style="font-size:11pt;font-weight:800;">${totalReq.toLocaleString()} pcs</div></div>
-        <div><div style="font-size:7.5pt;color:#64748b;font-weight:700;">COMPLETED</div><div style="font-size:11pt;font-weight:800;color:#059669;">${totalReady.toLocaleString()} pcs</div></div>
-        <div><div style="font-size:7.5pt;color:#64748b;font-weight:700;">REMAINING</div><div style="font-size:11pt;font-weight:800;color:#d97706;">${totalRemaining.toLocaleString()} pcs</div></div>
-        <div><div style="font-size:7.5pt;color:#64748b;font-weight:700;">WEIGHT / BALES</div><div style="font-size:11pt;font-weight:800;">${totalWeight.toFixed(1)} kg (${totalBales} bales)</div></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;text-align:center;">
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:5px;">
+          <div style="font-size:6.4pt;color:#64748b;font-weight:800;">ORDERED</div>
+          <div style="font-size:10.5pt;font-weight:900;color:#0f172a;">${totalReq.toLocaleString()} pcs</div>
+        </div>
+        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:4px;padding:5px;">
+          <div style="font-size:6.4pt;color:#065f46;font-weight:800;">READY</div>
+          <div style="font-size:10.5pt;font-weight:900;color:#059669;">${totalReady.toLocaleString()} pcs</div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:4px;padding:5px;">
+          <div style="font-size:6.4pt;color:#92400e;font-weight:800;">REMAINING</div>
+          <div style="font-size:10.5pt;font-weight:900;color:#d97706;">${totalRem.toLocaleString()} pcs</div>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:4px;padding:5px;">
+          <div style="font-size:6.4pt;color:#065f46;font-weight:800;">${showPrices ? 'READY VALUE' : 'TOTAL BALES'}</div>
+          <div style="font-size:10.5pt;font-weight:900;color:${emerald};">${showPrices ? _liMoney(totalReadyVal, cur) : totalBales.toLocaleString() + ' bales'}</div>
+        </div>
       </div>
     </div>
+  `;
 
-    <div style="font-size:9.5pt;font-weight:800;color:#065f46;margin:10px 0 6px;text-transform:uppercase;">Item-by-Item Fulfillment Progress</div>
-    <table class="doc-table">
-      <thead>
-        <tr>
-          <th style="width:26px;" class="center">#</th>
-          <th>Article / Item</th>
-          <th style="width:65px;" class="center">Grade</th>
-          <th style="width:65px;" class="num">Ordered</th>
-          <th style="width:65px;" class="num">Ready</th>
-          <th style="width:65px;" class="num">Pending</th>
-          <th style="width:48px;" class="center">%</th>
-          <th style="width:68px;" class="num">Weight</th>
-          ${showPrices ? '<th style="width:80px;" class="num">Value</th>' : ''}
-          <th style="width:72px;" class="center">Status</th>
-        </tr>
-      </thead>
-      <tbody>${itemRows}</tbody>
-    </table>
-
-    ${dispatches.length ? `
-      <div style="font-size:9.5pt;font-weight:800;color:#0f2744;margin:14px 0 6px;text-transform:uppercase;">Shipment &amp; Dispatch Details</div>
-      <table class="doc-table">
+  const dispatchTableHtml = dispatches.length ? `
+    <div style="margin-top:10px;page-break-inside:avoid;break-inside:avoid;">
+      <div style="font-size:8pt;font-weight:900;color:${emerald};margin-bottom:4px;text-transform:uppercase;letter-spacing:0.6px;">Shipment &amp; Dispatch Details</div>
+      <table style="width:100%;border-collapse:collapse;font-size:7.6pt;">
         <thead>
-          <tr>
-            <th>Dispatch #</th>
-            <th>Date</th>
-            <th>Method</th>
-            <th>Carrier</th>
-            <th>Container / B/L #</th>
-            <th class="center">Bales</th>
-            <th class="num">Net / Gross Wt</th>
-            <th class="center">Status</th>
+          <tr style="background:#0f2744;color:#fff;border-bottom:2px solid ${gold};">
+            <th style="padding:5px;text-align:left;">Dispatch #</th>
+            <th style="padding:5px;text-align:left;">Date</th>
+            <th style="padding:5px;text-align:left;">Method</th>
+            <th style="padding:5px;text-align:left;">Carrier</th>
+            <th style="padding:5px;text-align:left;">Container / B/L #</th>
+            <th style="padding:5px;text-align:center;">Bales</th>
+            <th style="padding:5px;text-align:right;">Net / Gross Wt</th>
+            <th style="padding:5px;text-align:center;">Status</th>
           </tr>
         </thead>
-        <tbody>${dispatchRows}</tbody>
+        <tbody>
+          ${dispatches.map(d => `
+            <tr>
+              <td style="padding:4.5px 5px;font-family:monospace;font-weight:700;border-bottom:1px solid #e2e8f0;">${_esc(d.dispatch_no)}</td>
+              <td style="padding:4.5px 5px;border-bottom:1px solid #e2e8f0;">${_formatDate(d.dispatch_date)}</td>
+              <td style="padding:4.5px 5px;border-bottom:1px solid #e2e8f0;">${_esc(d.shipping_method || '-')}</td>
+              <td style="padding:4.5px 5px;border-bottom:1px solid #e2e8f0;">${_esc(d.carrier_name || '-')}</td>
+              <td style="padding:4.5px 5px;font-family:monospace;border-bottom:1px solid #e2e8f0;">${_esc(d.tracking_or_bl_no || '-')}</td>
+              <td style="padding:4.5px 5px;text-align:center;border-bottom:1px solid #e2e8f0;">${d.bales_count || 0}</td>
+              <td style="padding:4.5px 5px;text-align:right;border-bottom:1px solid #e2e8f0;">${(parseFloat(d.net_weight_kg) || 0).toFixed(1)} / ${(parseFloat(d.gross_weight_kg) || 0).toFixed(1)} kg</td>
+              <td style="padding:4.5px 5px;text-align:center;font-weight:800;border-bottom:1px solid #e2e8f0;">${_esc(d.status || 'Preparing')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
       </table>
-    ` : ''}
+    </div>
+  ` : '';
 
-    <div class="signature-grid" style="margin-top:26px;">
+  const closingBlock = `
+    <div style="background:${emerald};color:#ffffff;padding:9px 14px;border-radius:5px;border-left:5px solid ${gold};display:flex;justify-content:space-between;align-items:center;margin-top:8px;page-break-inside:avoid;break-inside:avoid;">
+      <div>
+        <div style="font-size:6.8pt;letter-spacing:1.4px;color:#fde68a;font-weight:800;text-transform:uppercase;">Live Fulfillment Summary &mdash; ${overallPct}% Complete</div>
+        <div style="font-size:7.8pt;color:#ecfdf5;margin-top:2px;">
+          ${totalReady.toLocaleString()} / ${totalReq.toLocaleString()} pcs ready &bull; ${totalBales.toLocaleString()} bales &bull; ${normalized.length} items${showPrices ? ' &bull; Order Value: ' + _liMoney(totalOrderVal, cur) : ''}
+        </div>
+      </div>
+      <div style="font-size:13pt;font-weight:900;color:#ffffff;white-space:nowrap;">${showPrices ? _liMoney(totalReadyVal, cur) : overallPct + '% READY'}</div>
+    </div>
+    ${dispatchTableHtml}
+    <div class="signature-grid" style="margin-top:22px;page-break-inside:avoid;break-inside:avoid;">
       <div class="signature-box">
         <div class="signature-title">Quality Control (Final Checker)</div>
         <div class="signature-sub">Rags Heaven Export Desk</div>
@@ -2115,100 +2260,748 @@ function buildOrderCustomerProgressPdf(order, items, dispatches, options = {}) {
     </div>
   `;
 
-  return _docShell(`Order Progress - ${order.order_no || 'Customer'}`, body, 'theme-buyer');
+  const pagesHtml = pages.map((pageRows, pIdx) => {
+    const isFirst = pIdx === 0;
+    const isLast = pIdx === totalPages - 1;
+    const startOffset = pages.slice(0, pIdx).reduce((s, arr) => s + arr.length, 0);
+    const grandRow = isLast ? `
+      <tr style="background:#d1fae5;border-top:2px solid ${emerald};border-bottom:2px solid ${emerald};font-weight:900;font-size:7.8pt;color:${emerald};">
+        <td colspan="3" style="padding:6px 7px;text-align:right;">GRAND TOTAL (${normalized.length} ITEMS):</td>
+        <td style="padding:6px 6px;text-align:right;white-space:nowrap;">${totalReq.toLocaleString()}</td>
+        <td style="padding:6px 6px;text-align:right;white-space:nowrap;">${totalReady.toLocaleString()}</td>
+        <td style="padding:6px 6px;text-align:right;color:#92400e;white-space:nowrap;">${totalRem.toLocaleString()}</td>
+        <td style="padding:6px 4px;text-align:center;">${overallPct}%</td>
+        <td style="padding:6px 4px;text-align:center;">${totalBales.toLocaleString()}</td>
+        ${showPrices
+          ? `<td style="padding:6px 6px;text-align:right;white-space:nowrap;">${_liMoney(totalReadyVal, cur)}</td>`
+          : `<td style="padding:6px 5px;text-align:right;white-space:nowrap;">${totalWeight.toFixed(1)} kg</td>`
+        }
+        <td style="padding:6px 4px;text-align:center;">LIVE</td>
+      </tr>
+    ` : '';
+
+    return `
+      <div style="${!isFirst ? 'page-break-before:always;break-before:page;padding-top:4px;' : ''}">
+        ${_liEmeraldHeader('ORDER PROGRESS REPORT', order.order_no || 'ORD', new Date().toISOString(), order.order_no, pIdx + 1, totalPages, destLabel + ' • ' + (order.status || 'In Progress'))}
+        ${isFirst ? firstPageTop : ''}
+        <table style="width:100%;border-collapse:collapse;">
+          ${renderThead()}
+          <tbody>
+            ${pageRows.length ? pageRows.map((it, rIdx) => renderRow(it, startOffset + rIdx)).join('') : `<tr><td colspan="10" style="padding:18px;text-align:center;color:#64748b;">No items found.</td></tr>`}
+            ${grandRow}
+          </tbody>
+        </table>
+        ${isLast ? closingBlock : `<div style="text-align:right;font-size:7pt;color:#64748b;font-weight:700;padding-top:4px;">Continued on Page ${pIdx + 2} of ${totalPages} &rarr;</div>`}
+      </div>
+    `;
+  }).join('');
+
+  return _docShell(`Customer Progress Report - ${order.order_no || 'Order'}`, pagesHtml, 'theme-buyer');
 }
 
-function buildOrderDispatchPdf(order, dispatch, items) {
+function buildOrderUpdatedInvoicePdf(order, items) {
   order = order || {};
-  dispatch = dispatch || {};
   items = items || [];
-  const dItems = Array.isArray(dispatch.dispatched_items) && dispatch.dispatched_items.length
-    ? dispatch.dispatched_items
-    : items.map(it => ({
-        item_name: it.item_name,
-        category: it.category,
-        pcs: it.packed_pcs || it.checked_pcs || it.graded_pcs || it.req_pcs || 0,
-        weight_kg: it.actual_weight_kg || 0,
-        bales: it.bales_count || 0
-      }));
+  const cur = (order.currency || 'EUR').toUpperCase();
+  const emerald = '#064e3b';
+  const gold = '#d4a017';
+  const destLabel = _liDestLabel(order);
 
-  const rows = dItems.map((it, idx) => `
-    <tr>
-      <td class="center">${idx + 1}</td>
-      <td><strong>${_esc(it.item_name)}</strong></td>
-      <td class="center">${_esc(it.category || 'Grade A')}</td>
-      <td class="num" style="font-weight:700;">${(parseInt(it.pcs, 10) || 0).toLocaleString()} pcs</td>
-      <td class="center">${it.bales || 0}</td>
-      <td class="num">${(parseFloat(it.weight_kg) || 0).toFixed(1)} kg</td>
-    </tr>
-  `).join('');
+  const normalized = items.map((it, idx) => {
+    const req = parseInt(it.req_pcs, 10) || 0;
+    const price = parseFloat(it.unit_price) || 0;
+    const bales = parseInt(it.bales_count, 10) || 0;
+    const amount = req * price;
+    return {
+      rowNo: idx + 1,
+      item_name: it.item_name || 'Article',
+      category: it.category || 'Grade A',
+      price,
+      req,
+      bales,
+      amount
+    };
+  });
 
-  const body = `
-    ${_renderHeader('DISPATCH & PACKING LIST', dispatch.dispatch_no || 'DSP', dispatch.dispatch_date || new Date().toISOString(), 'Order: ' + _esc(order.order_no || '-'))}
+  const totalPcs = normalized.reduce((s, it) => s + it.req, 0);
+  const totalBales = normalized.reduce((s, it) => s + it.bales, 0);
+  const totalAmount = normalized.reduce((s, it) => s + it.amount, 0);
+  const pricedCount = normalized.filter(it => it.price > 0).length;
 
-    <div class="party-box party-primary" style="margin-bottom:14px;">
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;font-size:9pt;">
-        <div>
-          <div style="font-size:8pt;color:#64748b;font-weight:700;text-transform:uppercase;">Consignee / Buyer</div>
-          <div style="font-size:11pt;font-weight:800;color:#0f2744;">${_esc(order.customer_name || '-')}</div>
-          <div>${_esc(order.customer_company || '')}</div>
-          <div>${_esc([order.city, order.country].filter(Boolean).join(', '))}</div>
-          ${order.port_of_destination ? `<div><strong>Port:</strong> ${_esc(order.port_of_destination)}</div>` : ''}
-        </div>
-        <div>
-          <div style="font-size:8pt;color:#64748b;font-weight:700;text-transform:uppercase;">Shipment &amp; Container Info</div>
-          <div><strong>Method:</strong> ${_esc(dispatch.shipping_method || order.shipping_method || '-')}</div>
-          <div><strong>Carrier:</strong> ${_esc(dispatch.carrier_name || order.shipping_carrier || '-')}</div>
-          <div><strong>Container / B/L / AWB #:</strong> <span style="font-family:monospace;font-weight:700;">${_esc(dispatch.tracking_or_bl_no || order.container_no || '-')}</span></div>
-          <div><strong>Seal #:</strong> ${_esc(dispatch.seal_no || '-')} &bull; <strong>Status:</strong> ${_esc(dispatch.status || 'Dispatched')}</div>
-        </div>
+  const pages = _liPaginateRows(normalized, 17, 24, 13);
+  const totalPages = pages.length;
+
+  const renderThead = () => `
+    <thead>
+      <tr style="background:${emerald};color:#ffffff;border-bottom:2px solid ${gold};">
+        <th style="padding:6px 4px;text-align:center;font-size:6.8pt;width:24px;">#</th>
+        <th style="padding:6px 8px;text-align:left;font-size:6.8pt;">ITEM / DESCRIPTION</th>
+        <th style="padding:6px 7px;text-align:right;font-size:6.8pt;width:72px;">PRICE PER PC</th>
+        <th style="padding:6px 7px;text-align:right;font-size:6.8pt;width:66px;">TOTAL PCS</th>
+        <th style="padding:6px 6px;text-align:center;font-size:6.8pt;width:58px;">BALES</th>
+        <th style="padding:6px 8px;text-align:right;font-size:6.8pt;width:88px;">AMOUNT (${_esc(cur)})</th>
+      </tr>
+    </thead>
+  `;
+
+  const renderRow = (it, idx) => {
+    const bg = idx % 2 === 1 ? 'background:#f9fafb;' : 'background:#ffffff;';
+    return `
+      <tr style="${bg}page-break-inside:avoid;break-inside:avoid;">
+        <td style="padding:4.5px 4px;text-align:center;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;font-size:7.6pt;">${it.rowNo}</td>
+        <td style="padding:4.5px 8px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;font-size:8pt;">${_esc(it.item_name)}</td>
+        <td style="padding:4.5px 7px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.9pt;font-weight:700;color:${it.price > 0 ? '#0f172a' : '#94a3b8'};white-space:nowrap;">${it.price > 0 ? _liMoney(it.price, cur) : '-'}</td>
+        <td style="padding:4.5px 7px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.9pt;font-weight:700;color:#334155;white-space:nowrap;">${it.req.toLocaleString()}</td>
+        <td style="padding:4.5px 6px;text-align:center;border-bottom:1px solid #e2e8f0;font-size:7.8pt;font-weight:800;color:#92400e;">${it.bales.toLocaleString()}</td>
+        <td style="padding:4.5px 8px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:8pt;font-weight:800;color:${it.amount > 0 ? emerald : '#94a3b8'};white-space:nowrap;">${it.amount > 0 ? _liMoney(it.amount, cur) : '-'}</td>
+      </tr>
+    `;
+  };
+
+  const firstPageTop = `
+    <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:8px;margin-bottom:9px;">
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid ${emerald};border-radius:5px;padding:8px 12px;font-size:8pt;line-height:1.5;">
+        <div style="font-size:6.8pt;font-weight:900;letter-spacing:1px;color:${gold};text-transform:uppercase;">Bill To</div>
+        <div style="font-size:10.8pt;font-weight:900;color:${emerald};">${_esc(order.customer_name || 'Customer')}</div>
+        ${order.customer_company ? `<div style="font-weight:700;color:#334155;">${_esc(order.customer_company)}</div>` : ''}
+        <div style="color:#475569;"><strong>Destination:</strong> ${_esc(destLabel)} &bull; <strong>Currency:</strong> ${_esc(cur)} (${_liCurrencySymbol(cur).trim()})</div>
       </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
-      <div class="party-box" style="padding:10px;text-align:center;">
-        <div style="font-size:8pt;color:#64748b;font-weight:700;">TOTAL BALES</div>
-        <div style="font-size:14pt;font-weight:800;color:#0f2744;">${dispatch.bales_count || 0}</div>
-      </div>
-      <div class="party-box" style="padding:10px;text-align:center;">
-        <div style="font-size:8pt;color:#64748b;font-weight:700;">NET WEIGHT</div>
-        <div style="font-size:14pt;font-weight:800;color:#059669;">${(parseFloat(dispatch.net_weight_kg) || 0).toFixed(1)} kg</div>
-      </div>
-      <div class="party-box" style="padding:10px;text-align:center;">
-        <div style="font-size:8pt;color:#64748b;font-weight:700;">GROSS WEIGHT</div>
-        <div style="font-size:14pt;font-weight:800;color:#0369a1;">${(parseFloat(dispatch.gross_weight_kg) || 0).toFixed(1)} kg</div>
-      </div>
-    </div>
-
-    <table class="doc-table">
-      <thead>
-        <tr>
-          <th style="width:28px;" class="center">#</th>
-          <th>Article Description</th>
-          <th style="width:80px;" class="center">Grade</th>
-          <th style="width:90px;" class="num">Quantity</th>
-          <th style="width:70px;" class="center">Bales</th>
-          <th style="width:90px;" class="num">Weight (kg)</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
-
-    ${dispatch.notes ? `<div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:8.5pt;"><strong>Dispatch Notes:</strong> ${_esc(dispatch.notes)}</div>` : ''}
-
-    <div class="signature-grid" style="margin-top:30px;">
-      <div class="signature-box">
-        <div class="signature-title">Prepared &amp; Checked By</div>
-        <div class="signature-sub">Rags Heaven Dispatch</div>
-      </div>
-      <div class="signature-box">
-        <div class="signature-title">Driver / Carrier Receipt</div>
-        <div class="signature-sub">Signature &amp; Stamp</div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid ${gold};border-radius:5px;padding:8px 12px;font-size:7.9pt;line-height:1.5;">
+        <div style="font-size:6.8pt;font-weight:900;letter-spacing:1px;color:${emerald};text-transform:uppercase;">Invoice Details</div>
+        <div><strong>Order No.:</strong> <span style="font-family:monospace;font-weight:800;">${_esc(order.order_no || '-')}</span></div>
+        <div><strong>Order Date:</strong> ${_formatDate(order.order_date)} &bull; <strong>Invoice Date:</strong> ${_formatDate(new Date().toISOString())}</div>
+        <div><strong>Items Priced:</strong> ${pricedCount} / ${normalized.length} &bull; <strong>Stage:</strong> ${_esc(order.status || 'Active')}</div>
       </div>
     </div>
   `;
 
-  return _docShell(`Dispatch Note - ${dispatch.dispatch_no || 'Shipment'}`, body, 'theme-supplier');
+  const closingBlock = `
+    <div style="background:${emerald};color:#ffffff;padding:12px 18px;border-radius:6px;border-left:5px solid ${gold};display:flex;justify-content:space-between;align-items:center;margin-top:10px;page-break-inside:avoid;break-inside:avoid;">
+      <div>
+        <div style="font-size:7.5pt;letter-spacing:1.8px;color:#fde68a;font-weight:900;text-transform:uppercase;">Invoice Total (${_esc(cur)})</div>
+        <div style="font-size:8pt;color:#d1fae5;margin-top:2px;">${totalPcs.toLocaleString()} pcs &nbsp;&bull;&nbsp; ${totalBales.toLocaleString()} bales &nbsp;&bull;&nbsp; ${normalized.length} items</div>
+      </div>
+      <div style="font-size:17pt;font-weight:900;color:#ffffff;letter-spacing:0.4px;white-space:nowrap;">${_liMoney(totalAmount, cur)}</div>
+    </div>
+    <div style="font-size:7.4pt;color:#475569;margin-top:6px;font-style:italic;">
+      Prices are per piece in ${_esc(cur)} (${_liCurrencySymbol(cur).trim()}). Automatically updated from the live order pricing sheet.
+    </div>
+    <div class="signature-grid" style="margin-top:24px;page-break-inside:avoid;break-inside:avoid;">
+      <div class="signature-box">
+        <div class="signature-title">Prepared By</div>
+        <div class="signature-sub">Rags Heaven Export Desk</div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-title">Authorized Signature</div>
+        <div class="signature-sub">Operations Manager</div>
+      </div>
+    </div>
+  `;
+
+  const pagesHtml = pages.map((pageRows, pIdx) => {
+    const isFirst = pIdx === 0;
+    const isLast = pIdx === totalPages - 1;
+    const startOffset = pages.slice(0, pIdx).reduce((s, arr) => s + arr.length, 0);
+    const grandRow = isLast ? `
+      <tr style="background:#d1fae5;border-top:2px solid ${emerald};border-bottom:2px solid ${emerald};font-weight:900;font-size:8pt;color:${emerald};">
+        <td colspan="3" style="padding:6px 8px;text-align:right;letter-spacing:0.4px;">TOTAL (${normalized.length} ITEMS):</td>
+        <td style="padding:6px 7px;text-align:right;white-space:nowrap;">${totalPcs.toLocaleString()}</td>
+        <td style="padding:6px 6px;text-align:center;white-space:nowrap;">${totalBales.toLocaleString()}</td>
+        <td style="padding:6px 8px;text-align:right;white-space:nowrap;">${_liMoney(totalAmount, cur)}</td>
+      </tr>
+    ` : '';
+
+    return `
+      <div style="${!isFirst ? 'page-break-before:always;break-before:page;padding-top:4px;' : ''}">
+        ${_liEmeraldHeader('UPDATED INVOICE', order.order_no || 'INV', new Date().toISOString(), order.order_no, pIdx + 1, totalPages, destLabel + ' • Commercial Invoice')}
+        ${isFirst ? firstPageTop : ''}
+        <table style="width:100%;border-collapse:collapse;">
+          ${renderThead()}
+          <tbody>
+            ${pageRows.length ? pageRows.map((it, rIdx) => renderRow(it, startOffset + rIdx)).join('') : `<tr><td colspan="6" style="padding:18px;text-align:center;color:#64748b;">No items found.</td></tr>`}
+            ${grandRow}
+          </tbody>
+        </table>
+        ${isLast ? closingBlock : `<div style="text-align:right;font-size:7pt;color:#64748b;font-weight:700;padding-top:4px;">Continued on Page ${pIdx + 2} of ${totalPages} &rarr;</div>`}
+      </div>
+    `;
+  }).join('');
+
+  return _docShell(`Updated Invoice - ${order.order_no || 'Order'}`, pagesHtml, 'theme-buyer');
+}
+
+function buildOrderReadyValueInvoicePdf(order, items) {
+  order = order || {};
+  items = items || [];
+  const cur = (order.currency || 'EUR').toUpperCase();
+  const emerald = '#064e3b';
+  const gold = '#d4a017';
+  const destLabel = _liDestLabel(order);
+
+  const normalized = items.map((it, idx) => {
+    const req = parseInt(it.req_pcs, 10) || 0;
+    const rawReady = parseInt(it.packed_pcs, 10) || parseInt(it.checked_pcs, 10) || parseInt(it.graded_pcs, 10) || 0;
+    const ready = Math.min(rawReady, req > 0 ? req : rawReady);
+    const price = parseFloat(it.unit_price) || 0;
+    const bales = parseInt(it.bales_count, 10) || 0;
+    const readyVal = ready * price;
+    const orderVal = req * price;
+    const pendingVal = Math.max(0, orderVal - readyVal);
+    const pctVal = orderVal > 0 ? Math.min(100, Math.round((readyVal / orderVal) * 100)) : 0;
+    return {
+      rowNo: idx + 1,
+      item_name: it.item_name || 'Article',
+      req, rawReady, ready, price, bales, readyVal, orderVal, pendingVal, pctVal
+    };
+  });
+
+  const totalReq = normalized.reduce((s, it) => s + it.req, 0);
+  const totalReady = normalized.reduce((s, it) => s + it.ready, 0);
+  const totalBales = normalized.reduce((s, it) => s + it.bales, 0);
+  const totalReadyVal = normalized.reduce((s, it) => s + it.readyVal, 0);
+  const totalOrderVal = normalized.reduce((s, it) => s + it.orderVal, 0);
+  const totalPendingVal = Math.max(0, totalOrderVal - totalReadyVal);
+  const valPct = totalOrderVal > 0 ? Math.min(100, Math.round((totalReadyVal / totalOrderVal) * 100)) : 0;
+
+  const pages = _liPaginateRows(normalized, 14, 23, 12);
+  const totalPages = pages.length;
+
+  const renderThead = () => `
+    <thead>
+      <tr style="background:${emerald};color:#ffffff;border-bottom:2px solid ${gold};">
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;width:22px;">#</th>
+        <th style="padding:5.5px 7px;text-align:left;font-size:6.4pt;">ARTICLE / ITEM</th>
+        <th style="padding:5.5px 5px;text-align:right;font-size:6.4pt;width:50px;">READY PCS</th>
+        <th style="padding:5.5px 5px;text-align:right;font-size:6.4pt;width:56px;">PRICE/PC</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;width:44px;">BALES</th>
+        <th style="padding:5.5px 6px;text-align:right;font-size:6.4pt;width:72px;background:#047857;">READY VALUE</th>
+        <th style="padding:5.5px 6px;text-align:right;font-size:6.4pt;width:72px;">ORDER VALUE</th>
+        <th style="padding:5.5px 6px;text-align:right;font-size:6.4pt;width:68px;">PENDING VAL</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;width:42px;">%</th>
+      </tr>
+    </thead>
+  `;
+
+  const renderRow = (it, idx) => {
+    const bg = idx % 2 === 1 ? 'background:#f9fafb;' : 'background:#ffffff;';
+    const overNote = it.rawReady > it.req && it.req > 0
+      ? ` <span style="font-size:6.3pt;color:#1d4ed8;font-weight:700;">(${it.rawReady.toLocaleString()} packed)</span>`
+      : '';
+    return `
+      <tr style="${bg}page-break-inside:avoid;break-inside:avoid;">
+        <td style="padding:4.5px 4px;text-align:center;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;font-size:7.6pt;">${it.rowNo}</td>
+        <td style="padding:4.5px 7px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#0f172a;font-size:7.9pt;">${_esc(it.item_name)}${overNote}</td>
+        <td style="padding:4.5px 5px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.8pt;font-weight:700;color:#059669;white-space:nowrap;">${it.ready.toLocaleString()}</td>
+        <td style="padding:4.5px 5px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.7pt;color:#334155;white-space:nowrap;">${it.price > 0 ? _liMoney(it.price, cur) : '-'}</td>
+        <td style="padding:4.5px 4px;text-align:center;border-bottom:1px solid #e2e8f0;font-size:7.6pt;color:#92400e;font-weight:800;">${it.bales.toLocaleString()}</td>
+        <td style="padding:4.5px 6px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.9pt;font-weight:900;color:${emerald};background:#f0fdf4;white-space:nowrap;">${it.readyVal > 0 ? _liMoney(it.readyVal, cur) : _liMoney(0, cur)}</td>
+        <td style="padding:4.5px 6px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.7pt;color:#334155;white-space:nowrap;">${it.orderVal > 0 ? _liMoney(it.orderVal, cur) : '-'}</td>
+        <td style="padding:4.5px 6px;text-align:right;border-bottom:1px solid #e2e8f0;font-size:7.7pt;font-weight:700;color:${it.pendingVal > 0 ? '#b45309' : '#059669'};white-space:nowrap;">${_liMoney(it.pendingVal, cur)}</td>
+        <td style="padding:4.5px 4px;text-align:center;border-bottom:1px solid #e2e8f0;font-size:7.5pt;font-weight:800;color:${it.pctVal >= 100 ? emerald : '#475569'};">${it.pctVal}%</td>
+      </tr>
+    `;
+  };
+
+  const firstPageTop = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px;">
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid ${emerald};padding:7px 10px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#065f46;">READY VALUE</div>
+        <div style="font-size:12.5pt;font-weight:900;color:${emerald};margin-top:1px;">${_liMoney(totalReadyVal, cur)}</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid ${gold};padding:7px 10px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#92400e;">PENDING VALUE</div>
+        <div style="font-size:12.5pt;font-weight:900;color:#b45309;margin-top:1px;">${_liMoney(totalPendingVal, cur)}</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #0f2744;padding:7px 10px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#475569;">TOTAL ORDER VALUE</div>
+        <div style="font-size:12.5pt;font-weight:900;color:#0f2744;margin-top:1px;">${_liMoney(totalOrderVal, cur)}</div>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #059669;padding:7px 10px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#065f46;">READY PCS</div>
+        <div style="font-size:11pt;font-weight:900;color:#059669;margin-top:2px;">${totalReady.toLocaleString()} / ${totalReq.toLocaleString()}</div>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;padding:7px 11px;margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:7.6pt;font-weight:900;letter-spacing:0.7px;color:${emerald};text-transform:uppercase;">Value Completed &bull; ${_esc(order.customer_name || '-')} (${_esc(destLabel)})</span>
+        <span style="font-size:10.5pt;font-weight:900;color:${emerald};">${valPct}%</span>
+      </div>
+      <div style="width:100%;height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+        <div style="width:${valPct}%;height:100%;background:linear-gradient(90deg,${emerald},${gold});"></div>
+      </div>
+    </div>
+  `;
+
+  const closingBlock = `
+    <div style="background:${emerald};color:#ffffff;padding:11px 16px;border-radius:6px;border-left:5px solid ${gold};display:flex;justify-content:space-between;align-items:center;margin-top:10px;page-break-inside:avoid;break-inside:avoid;">
+      <div>
+        <div style="font-size:7.2pt;letter-spacing:1.6px;color:#fde68a;font-weight:900;text-transform:uppercase;">Ready Value Payable Now (${_esc(cur)})</div>
+        <div style="font-size:7.8pt;color:#d1fae5;margin-top:2px;">${totalReady.toLocaleString()} ready pcs &bull; ${totalBales.toLocaleString()} bales &bull; Pending: ${_liMoney(totalPendingVal, cur)} &bull; Total Order: ${_liMoney(totalOrderVal, cur)}</div>
+      </div>
+      <div style="font-size:16.5pt;font-weight:900;color:#ffffff;white-space:nowrap;">${_liMoney(totalReadyVal, cur)}</div>
+    </div>
+    <div style="font-size:7.2pt;color:#475569;margin-top:6px;font-style:italic;">
+      Ready value = Ready pcs (capped at ordered qty) &times; Unit price per pc in ${_esc(cur)}. Updates automatically with live tracking changes.
+    </div>
+    <div class="signature-grid" style="margin-top:22px;page-break-inside:avoid;break-inside:avoid;">
+      <div class="signature-box">
+        <div class="signature-title">Prepared By (Accounts)</div>
+        <div class="signature-sub">Rags Heaven Export Desk</div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-title">Authorized Signature</div>
+        <div class="signature-sub">Operations Manager</div>
+      </div>
+    </div>
+  `;
+
+  const pagesHtml = pages.map((pageRows, pIdx) => {
+    const isFirst = pIdx === 0;
+    const isLast = pIdx === totalPages - 1;
+    const startOffset = pages.slice(0, pIdx).reduce((s, arr) => s + arr.length, 0);
+    const grandRow = isLast ? `
+      <tr style="background:#d1fae5;border-top:2px solid ${emerald};border-bottom:2px solid ${emerald};font-weight:900;font-size:7.7pt;color:${emerald};">
+        <td colspan="2" style="padding:6px 7px;text-align:right;">TOTAL (${normalized.length} ITEMS):</td>
+        <td style="padding:6px 5px;text-align:right;white-space:nowrap;">${totalReady.toLocaleString()}</td>
+        <td style="padding:6px 5px;text-align:right;">-</td>
+        <td style="padding:6px 4px;text-align:center;">${totalBales.toLocaleString()}</td>
+        <td style="padding:6px 6px;text-align:right;white-space:nowrap;">${_liMoney(totalReadyVal, cur)}</td>
+        <td style="padding:6px 6px;text-align:right;white-space:nowrap;">${_liMoney(totalOrderVal, cur)}</td>
+        <td style="padding:6px 6px;text-align:right;color:#92400e;white-space:nowrap;">${_liMoney(totalPendingVal, cur)}</td>
+        <td style="padding:6px 4px;text-align:center;">${valPct}%</td>
+      </tr>
+    ` : '';
+
+    return `
+      <div style="${!isFirst ? 'page-break-before:always;break-before:page;padding-top:4px;' : ''}">
+        ${_liEmeraldHeader('READY VALUE INVOICE', order.order_no || 'RDY-INV', new Date().toISOString(), order.order_no, pIdx + 1, totalPages, 'Live Value Report • ' + cur)}
+        ${isFirst ? firstPageTop : ''}
+        <table style="width:100%;border-collapse:collapse;">
+          ${renderThead()}
+          <tbody>
+            ${pageRows.length ? pageRows.map((it, rIdx) => renderRow(it, startOffset + rIdx)).join('') : `<tr><td colspan="9" style="padding:18px;text-align:center;color:#64748b;">No items found.</td></tr>`}
+            ${grandRow}
+          </tbody>
+        </table>
+        ${isLast ? closingBlock : `<div style="text-align:right;font-size:7pt;color:#64748b;font-weight:700;padding-top:4px;">Continued on Page ${pIdx + 2} of ${totalPages} &rarr;</div>`}
+      </div>
+    `;
+  }).join('');
+
+  return _docShell(`Ready Value Invoice - ${order.order_no || 'Order'}`, pagesHtml, 'theme-buyer');
+}
+
+function buildOrderDispatchSheetPdf(order, items, dispatch = {}) {
+  order = order || {};
+  items = items || [];
+  dispatch = dispatch || {};
+
+  const navy = '#0f2744';
+  const obsidian = '#0f172a';
+  const gold = '#b48a3e';
+  const emerald = '#059669';
+
+  // Deduplicate city/country (fixes "Spain, Spain")
+  const destParts = [order.city, order.country]
+    .map(v => (v || '').trim())
+    .filter(Boolean)
+    .filter((v, i, arr) => arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i);
+  const destinationLabel = destParts.join(', ') || '-';
+
+  // Clean redundant remarks that duplicate size_spec ("Target: X sacks @ Y pcs/sack")
+  const cleanRemark = (rawRemark, sizeSpec) => {
+    const rem = (rawRemark || '').trim();
+    if (!rem) return '';
+    if (/^target:\s*/i.test(rem) && /sack/i.test(sizeSpec || '')) return '';
+    return rem;
+  };
+
+  let runningBale = 1;
+  const normalizedItems = items.map((it, idx) => {
+    const reqPcs = parseInt(it.req_pcs, 10) || 0;
+    const packedPcs = parseInt(it.packed_pcs, 10) || 0;
+    const checkedPcs = parseInt(it.checked_pcs, 10) || 0;
+    const gradedPcs = parseInt(it.graded_pcs, 10) || 0;
+    const dispatchPcs = packedPcs > 0 ? packedPcs : (checkedPcs > 0 ? checkedPcs : gradedPcs);
+    const diffPcs = dispatchPcs - reqPcs;
+    const bales = parseInt(it.bales_count, 10) || 0;
+    const weightKg = parseFloat(it.actual_weight_kg) || 0;
+    const baleFrom = bales > 0 ? runningBale : 0;
+    const baleTo = bales > 0 ? (runningBale + bales - 1) : 0;
+    if (bales > 0) runningBale += bales;
+
+    let statusType = 'partial';
+    if (dispatchPcs === 0 && bales === 0) statusType = 'pending';
+    else if (reqPcs > 0 && dispatchPcs > reqPcs) statusType = 'over';
+    else if (reqPcs > 0 && dispatchPcs >= reqPcs) statusType = 'full';
+
+    return {
+      rowNo: idx + 1,
+      item_name: it.item_name || 'Article',
+      category: it.category || 'Grade A',
+      size_spec: (it.size_spec || '').trim(),
+      remarks: cleanRemark(it.remarks, it.size_spec),
+      reqPcs,
+      dispatchPcs,
+      diffPcs,
+      bales,
+      baleRange: bales > 0 ? (baleFrom === baleTo ? `${baleFrom}` : `${baleFrom}-${baleTo}`) : '-',
+      weightKg,
+      statusType
+    };
+  });
+
+  const totalOrderPcs = normalizedItems.reduce((s, it) => s + it.reqPcs, 0);
+  const totalDispatchPcs = normalizedItems.reduce((s, it) => s + it.dispatchPcs, 0);
+  const totalShortPcs = normalizedItems.reduce((s, it) => s + Math.max(0, it.reqPcs - it.dispatchPcs), 0);
+  const itemBalesSum = normalizedItems.reduce((s, it) => s + it.bales, 0);
+  const totalOrderBales = itemBalesSum > 0 ? itemBalesSum : (parseInt(order.total_bales, 10) || parseInt(dispatch.bales_count, 10) || 0);
+  const itemWeightSum = normalizedItems.reduce((s, it) => s + it.weightKg, 0);
+  const orderWeightFallback = parseFloat(order.actual_weight_kg) || 0;
+  const netWeightKg = (parseFloat(dispatch.net_weight_kg) || 0) > 0
+    ? parseFloat(dispatch.net_weight_kg)
+    : (itemWeightSum > 0 ? itemWeightSum : orderWeightFallback);
+  const grossWeightKg = parseFloat(dispatch.gross_weight_kg) || 0;
+  const fulfillmentPct = totalOrderPcs > 0 ? Math.min(100, Math.round((totalDispatchPcs / totalOrderPcs) * 100)) : 0;
+
+  const fullItems = normalizedItems.filter(it => it.statusType === 'full');
+  const partialItems = normalizedItems.filter(it => it.statusType === 'partial');
+  const overItems = normalizedItems.filter(it => it.statusType === 'over');
+  const pendingItems = normalizedItems.filter(it => it.statusType === 'pending');
+  const pendingPcs = pendingItems.reduce((s, it) => s + it.reqPcs, 0);
+
+  const docRef = dispatch.dispatch_no || order.order_no || 'DSP-MANIFEST';
+  const docDate = dispatch.dispatch_date || new Date().toISOString().slice(0, 10);
+  const shippingMethod = dispatch.shipping_method || order.shipping_method || 'Sea Freight (Container)';
+  const carrierName = dispatch.carrier_name || order.shipping_carrier || '';
+  const containerNo = dispatch.tracking_or_bl_no || order.container_no || '';
+  const sealNo = dispatch.seal_no || '';
+  const dispatchStatus = dispatch.status || order.status || 'Preparing';
+
+  const tickBox = (size = 13) => `<span style="display:inline-block;width:${size}px;height:${size}px;border:1.6px solid ${navy};border-radius:2.5px;background:#ffffff;vertical-align:middle;box-sizing:border-box;"></span>`;
+
+  const renderThead = () => `
+    <thead>
+      <tr style="background:${navy};color:#ffffff;border-bottom:2px solid ${gold};">
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;letter-spacing:0.3px;width:20px;">#</th>
+        <th style="padding:5.5px 6px;text-align:left;font-size:6.4pt;letter-spacing:0.3px;">ARTICLE / GRADE / SPEC</th>
+        <th style="padding:5.5px 5px;text-align:right;font-size:6.4pt;letter-spacing:0.3px;width:44px;">ORDER</th>
+        <th style="padding:5.5px 5px;text-align:right;font-size:6.4pt;letter-spacing:0.3px;width:46px;">PACKED</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;letter-spacing:0.3px;width:42px;">DIFF</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;letter-spacing:0.3px;width:36px;">BALES</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;letter-spacing:0.3px;width:48px;">BALE #</th>
+        <th style="padding:5.5px 4px;text-align:right;font-size:6.4pt;letter-spacing:0.3px;width:38px;">WT</th>
+        <th style="padding:5.5px 4px;text-align:center;font-size:6.4pt;letter-spacing:0.3px;width:52px;background:#1e3a5f;">LOADED</th>
+        <th style="padding:5.5px 3px;text-align:center;font-size:6.2pt;letter-spacing:0.2px;width:38px;background:#1e3a5f;">IN CONT.</th>
+        <th style="padding:5.5px 5px;text-align:left;font-size:6.2pt;letter-spacing:0.3px;width:56px;background:#1e3a5f;">BAY/NOTE</th>
+      </tr>
+    </thead>
+  `;
+
+  const renderRow = (it, idx) => {
+    const isPending = it.statusType === 'pending';
+    const bg = isPending ? 'background:#fff1f2;' : (idx % 2 === 1 ? 'background:#f8fafc;' : 'background:#ffffff;');
+    const baleDisplay = it.bales > 0 ? it.bales.toLocaleString() : '0';
+
+    let diffHtml = '<span style="color:#059669;font-weight:800;">&#10003;</span>';
+    if (isPending) {
+      diffHtml = `<span style="display:inline-block;background:#ffe4e6;color:#be123c;padding:1px 4px;border-radius:3px;font-size:6pt;font-weight:800;">PENDING</span>`;
+    } else if (it.diffPcs > 0) {
+      diffHtml = `<span style="color:#1d4ed8;font-weight:800;font-size:7pt;">+${it.diffPcs.toLocaleString()}</span>`;
+    } else if (it.diffPcs < 0) {
+      diffHtml = `<span style="color:#b45309;font-weight:800;font-size:7pt;">${it.diffPcs.toLocaleString()}</span>`;
+    }
+
+    return `
+      <tr style="${bg}page-break-inside:avoid;break-inside:avoid;">
+        <td style="padding:4.5px 4px;text-align:center;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;font-size:7.6pt;">${it.rowNo}</td>
+        <td style="padding:4.5px 6px;border-bottom:1px solid #e2e8f0;">
+          <div style="font-weight:800;color:${isPending ? '#881337' : obsidian};font-size:8pt;line-height:1.2;">${_esc(it.item_name)}</div>
+          <div style="font-size:6.8pt;color:#64748b;margin-top:1px;line-height:1.2;">
+            <span style="display:inline-block;background:#eef2ff;color:${navy};padding:0.5px 4px;border-radius:3px;font-weight:700;">${_esc(it.category)}</span>
+            ${it.size_spec ? ` &bull; ${_esc(it.size_spec)}` : ''}
+            ${it.remarks ? ` &bull; <span style="color:#b45309;font-weight:700;">${_esc(it.remarks)}</span>` : ''}
+          </div>
+        </td>
+        <td style="padding:4.5px 5px;text-align:right;font-weight:700;color:#334155;border-bottom:1px solid #e2e8f0;font-size:7.8pt;white-space:nowrap;">${it.reqPcs.toLocaleString()}</td>
+        <td style="padding:4.5px 5px;text-align:right;font-weight:800;color:${it.dispatchPcs > 0 ? emerald : '#be123c'};border-bottom:1px solid #e2e8f0;font-size:7.9pt;white-space:nowrap;">${it.dispatchPcs.toLocaleString()}</td>
+        <td style="padding:4.5px 3px;text-align:center;border-bottom:1px solid #e2e8f0;white-space:nowrap;">${diffHtml}</td>
+        <td style="padding:4.5px 4px;text-align:center;border-bottom:1px solid #e2e8f0;">
+          <span style="display:inline-block;min-width:22px;padding:1.5px 4px;border-radius:3px;background:${it.bales > 0 ? '#fef3c7' : '#f1f5f9'};border:1px solid ${it.bales > 0 ? '#f59e0b' : '#cbd5e1'};color:${it.bales > 0 ? '#92400e' : '#64748b'};font-weight:800;font-size:7.6pt;">${baleDisplay}</span>
+        </td>
+        <td style="padding:4.5px 3px;text-align:center;font-family:monospace;font-size:7pt;font-weight:700;color:${it.bales > 0 ? navy : '#94a3b8'};border-bottom:1px solid #e2e8f0;white-space:nowrap;">${it.baleRange}</td>
+        <td style="padding:4.5px 4px;text-align:right;font-weight:700;color:#0369a1;border-bottom:1px solid #e2e8f0;font-size:7.4pt;white-space:nowrap;">${it.weightKg > 0 ? it.weightKg.toFixed(1) : '-'}</td>
+        <td style="padding:4.5px 3px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px dashed #cbd5e1;font-size:7.1pt;color:#64748b;white-space:nowrap;">
+          <span style="display:inline-block;width:22px;border-bottom:1.3px solid #94a3b8;">&nbsp;</span>/${baleDisplay}
+        </td>
+        <td style="padding:4.5px 3px;text-align:center;border-bottom:1px solid #e2e8f0;border-left:1px dashed #cbd5e1;">
+          ${tickBox(13)}
+        </td>
+        <td style="padding:4.5px 4px;border-bottom:1px solid #e2e8f0;border-left:1px dashed #cbd5e1;"></td>
+      </tr>
+    `;
+  };
+
+  // Smart explicit pagination so headers ALWAYS repeat in html2pdf AND print, with zero orphan rows
+  const pages = [];
+  if (!normalizedItems.length) {
+    pages.push([]);
+  } else if (normalizedItems.length <= 9) {
+    pages.push(normalizedItems);
+  } else {
+    const firstPageMax = 12;
+    const midPageMax = 17;
+    const lastPageMaxWithClosing = 8;
+    pages.push(normalizedItems.slice(0, firstPageMax));
+    let cursor = firstPageMax;
+    while (cursor < normalizedItems.length) {
+      const rem = normalizedItems.length - cursor;
+      if (rem <= lastPageMaxWithClosing) {
+        pages.push(normalizedItems.slice(cursor));
+        cursor = normalizedItems.length;
+      } else if (rem <= midPageMax) {
+        // Split gently if too many rows to share with closing block
+        const splitAt = Math.max(1, rem - 6);
+        pages.push(normalizedItems.slice(cursor, cursor + splitAt));
+        cursor += splitAt;
+      } else {
+        pages.push(normalizedItems.slice(cursor, cursor + midPageMax));
+        cursor += midPageMax;
+      }
+    }
+  }
+  const totalPages = pages.length;
+
+  const fullHeader = (pageNum) => `
+    <div style="border-top:4px solid ${navy};border-bottom:2px solid ${gold};padding:8px 0 9px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <img src="${RH_BRAND.logoBase64}" alt="Rags Heaven" style="height:40px;width:auto;object-fit:contain;flex-shrink:0;">
+        <div>
+          <div style="font-size:15pt;font-weight:900;letter-spacing:1.4px;color:${navy};line-height:1.05;">${RH_BRAND.name}</div>
+          <div style="font-size:7.2pt;letter-spacing:1.2px;color:${gold};font-weight:800;text-transform:uppercase;margin-top:2px;">Container Loading &amp; Dispatch Manifest</div>
+          <div style="font-size:7pt;color:#64748b;margin-top:1px;white-space:nowrap;">${RH_BRAND.address} &bull; Tel: ${RH_BRAND.phone}</div>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="display:inline-block;background:${navy};color:#ffffff;padding:3.5px 10px;border-radius:4px;font-size:7.5pt;font-weight:800;letter-spacing:0.9px;border-bottom:2px solid ${gold};white-space:nowrap;">DISPATCH PDF SHEET</div>
+        <div style="font-size:9.8pt;font-weight:900;color:${obsidian};margin-top:3px;font-family:monospace;white-space:nowrap;">${_esc(docRef)}</div>
+        <div style="font-size:7.1pt;color:#475569;margin-top:1px;white-space:nowrap;">Order: <strong>${_esc(order.order_no || '-')}</strong> &bull; Date: <strong>${_formatDate(docDate)}</strong></div>
+        ${totalPages > 1 ? `<div style="font-size:6.8pt;font-weight:800;color:${gold};margin-top:1px;">PAGE ${pageNum} OF ${totalPages}</div>` : ''}
+      </div>
+    </div>
+  `;
+
+  const slimHeader = (pageNum) => `
+    <div style="border-top:3px solid ${navy};border-bottom:1.5px solid ${gold};padding:5px 0 6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:10.5pt;font-weight:900;letter-spacing:1px;color:${navy};">${RH_BRAND.name}</span>
+        <span style="color:${gold};font-weight:900;">|</span>
+        <span style="font-size:7.5pt;font-weight:800;color:#475569;letter-spacing:0.5px;text-transform:uppercase;">Container Loading Manifest &bull; ${_esc(order.customer_name || '-')} (${_esc(destinationLabel)})</span>
+      </div>
+      <div style="font-size:7.6pt;font-weight:800;color:${navy};white-space:nowrap;">
+        <span style="font-family:monospace;">${_esc(docRef)}</span>
+        <span style="margin-left:8px;background:${navy};color:#fef3c7;padding:2px 7px;border-radius:3px;font-size:6.8pt;">PAGE ${pageNum} OF ${totalPages}</span>
+      </div>
+    </div>
+  `;
+
+  const firstPageOverview = `
+    <!-- Consignee & Container Logistics Grid -->
+    <div style="display:grid;grid-template-columns:1fr 1.12fr;gap:8px;margin-bottom:8px;">
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:3.5px solid ${navy};border-radius:5px;padding:7px 10px;font-size:7.8pt;line-height:1.45;">
+        <div style="font-size:6.6pt;font-weight:800;letter-spacing:0.9px;color:${gold};text-transform:uppercase;margin-bottom:2px;">Consignee &amp; Order Details</div>
+        <div style="font-size:10pt;font-weight:900;color:${navy};">${_esc(order.customer_name || 'Customer')}</div>
+        ${order.customer_company ? `<div style="font-weight:700;color:#334155;">${_esc(order.customer_company)}</div>` : ''}
+        <div style="color:#475569;"><strong>Destination:</strong> ${_esc(destinationLabel)}${order.port_of_destination ? ' &bull; <strong>Port:</strong> ' + _esc(order.port_of_destination) : ''}</div>
+        <div style="color:#475569;white-space:nowrap;"><strong>Order:</strong> ${_formatDate(order.order_date)} &bull; <strong>Target:</strong> ${_formatDate(order.target_dispatch_date)}</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:3.5px solid ${gold};border-radius:5px;padding:7px 10px;font-size:7.7pt;line-height:1.48;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+          <span style="font-size:6.6pt;font-weight:800;letter-spacing:0.9px;color:${navy};text-transform:uppercase;">Container &amp; Shipment Control</span>
+          <span style="font-size:6.5pt;font-weight:800;color:${navy};white-space:nowrap;">${tickBox(9)} 20'GP &nbsp;${tickBox(9)} 40'GP &nbsp;${tickBox(9)} 40'HQ &nbsp;${tickBox(9)} LCL</span>
+        </div>
+        <div><strong>Method:</strong> ${_esc(shippingMethod)} &bull; <strong>Status:</strong> <span style="color:${emerald};font-weight:800;">${_esc(dispatchStatus)}</span></div>
+        <div><strong>Carrier:</strong> ${carrierName ? _esc(carrierName) : '<span style="color:#94a3b8;">______________________</span>'} &bull; <strong>Time:</strong> <span style="white-space:nowrap;">___:___ - ___:___</span></div>
+        <div><strong>Container / B/L #:</strong> <span style="font-family:monospace;font-weight:800;color:${navy};">${containerNo ? _esc(containerNo) : '___________________'}</span> &bull; <strong>Seal #:</strong> <span style="font-family:monospace;font-weight:800;">${sealNo ? _esc(sealNo) : '___________'}</span></div>
+      </div>
+    </div>
+
+    <!-- 4-Card Executive Totals Strip -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:3.5px solid ${navy};padding:6px 9px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#64748b;">TOTAL ORDER QTY</div>
+        <div style="font-size:12pt;font-weight:900;color:${navy};margin-top:1px;">${totalOrderPcs.toLocaleString()} pcs</div>
+        <div style="font-size:6.8pt;color:#64748b;">${normalizedItems.length} Articles / Line Items</div>
+      </div>
+      <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-left:3.5px solid ${emerald};padding:6px 9px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#065f46;">PACKED / DISPATCH QTY</div>
+        <div style="font-size:12pt;font-weight:900;color:${emerald};margin-top:1px;">${totalDispatchPcs.toLocaleString()} pcs</div>
+        <div style="font-size:6.8pt;color:#047857;">${fulfillmentPct}% of Order &bull; Short: ${totalShortPcs.toLocaleString()}</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:3.5px solid ${gold};padding:6px 9px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#92400e;">TOTAL ORDER BALES</div>
+        <div style="font-size:12pt;font-weight:900;color:#92400e;margin-top:1px;">${totalOrderBales.toLocaleString()} bales</div>
+        <div style="font-size:6.8pt;color:#b45309;">Bale Range: ${totalOrderBales > 0 ? '#1 - #' + totalOrderBales : 'N/A'}</div>
+      </div>
+      <div style="background:#f0f9ff;border:1px solid #bae6fd;border-left:3.5px solid #0369a1;padding:6px 9px;border-radius:0 5px 5px 0;">
+        <div style="font-size:6.4pt;font-weight:800;letter-spacing:0.8px;color:#075985;">TOTAL WEIGHT (NET)</div>
+        <div style="font-size:12pt;font-weight:900;color:#0369a1;margin-top:1px;">${netWeightKg.toFixed(1)} kg</div>
+        <div style="font-size:6.8pt;color:#0284c7;">VGM / Gross: ${grossWeightKg > 0 ? grossWeightKg.toFixed(1) + ' kg' : '_______ kg'}</div>
+      </div>
+    </div>
+
+    <!-- Status Breakdown + Pre-Load Inspection Bar -->
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff;border:1px solid #cbd5e1;border-radius:5px;padding:5px 9px;margin-bottom:7px;font-size:6.9pt;font-weight:700;color:${obsidian};white-space:nowrap;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="color:#059669;">&#9679; FULL: ${fullItems.length}</span>
+        <span style="color:#b45309;">&#9679; PARTIAL: ${partialItems.length}</span>
+        <span style="color:#1d4ed8;">&#9679; OVER: ${overItems.length}</span>
+        <span style="color:#be123c;">&#9679; PENDING (0): ${pendingItems.length}</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="color:${navy};font-weight:900;">PRE-LOAD:</span>
+        <span>${tickBox(10)} Clean &amp; Dry</span>
+        <span>${tickBox(10)} No Leaks</span>
+        <span>${tickBox(10)} Tagged</span>
+        <span>${tickBox(10)} Seal Ready</span>
+      </div>
+    </div>
+  `;
+
+  const exceptionHtml = (pendingItems.length || overItems.length) ? `
+    <div style="background:#fffbeb;border:1px solid #fcd34d;border-left:3.5px solid #d97706;border-radius:5px;padding:6px 10px;margin-bottom:8px;font-size:7.3pt;color:#78350f;line-height:1.4;">
+      <div style="font-weight:900;text-transform:uppercase;letter-spacing:0.5px;font-size:6.8pt;color:#92400e;margin-bottom:2px;">&#9888; Loading Exceptions &amp; Verification Alerts</div>
+      ${pendingItems.length ? `<div><strong>Pending / 0 Bales (${pendingItems.length} items &mdash; ${pendingPcs.toLocaleString()} pcs not packed):</strong> ${pendingItems.map(i => '#' + i.rowNo + ' ' + _esc(i.item_name)).join(' &bull; ')}</div>` : ''}
+      ${overItems.length ? `<div><strong>Over-Packed (${overItems.length} items):</strong> ${overItems.map(i => '#' + i.rowNo + ' ' + _esc(i.item_name) + ' (+' + i.diffPcs.toLocaleString() + ' pcs)').join(' &bull; ')}</div>` : ''}
+    </div>
+  ` : '';
+
+  const closingBlock = `
+    ${exceptionHtml}
+
+    <!-- Gate Pass / Truck Control & SOLAS VGM Weight -->
+    <div style="display:grid;grid-template-columns:1.15fr 1fr;gap:8px;margin-bottom:8px;page-break-inside:avoid;break-inside:avoid;">
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;padding:7px 10px;font-size:7.4pt;line-height:1.55;">
+        <div style="font-size:6.7pt;font-weight:900;letter-spacing:0.8px;color:${navy};text-transform:uppercase;margin-bottom:2px;">Hauler &amp; Facility Gate Pass</div>
+        <div><strong>Driver Name:</strong> ______________________ &nbsp; <strong>Phone:</strong> ______________</div>
+        <div><strong>Truck / Trailer #:</strong> _________________ &nbsp; <strong>Gate Pass #:</strong> __________</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;padding:7px 10px;font-size:7.4pt;line-height:1.55;">
+        <div style="font-size:6.7pt;font-weight:900;letter-spacing:0.8px;color:${navy};text-transform:uppercase;margin-bottom:2px;">SOLAS VGM Weight Declaration</div>
+        <div><strong>Tare Wt:</strong> __________ kg &nbsp; <strong>Net Cargo:</strong> ${netWeightKg > 0 ? netWeightKg.toFixed(1) + ' kg' : '________ kg'}</div>
+        <div><strong>Total Gross / VGM Weight:</strong> ${grossWeightKg > 0 ? '<strong>' + grossWeightKg.toFixed(1) + ' kg</strong>' : '______________ kg'}</div>
+      </div>
+    </div>
+
+    <!-- 6-Stage Container Photo Checklist -->
+    <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:5px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:7.1pt;font-weight:700;color:${obsidian};white-space:nowrap;">
+      <span style="color:${navy};font-weight:900;font-size:6.8pt;text-transform:uppercase;letter-spacing:0.5px;">Photo Log:</span>
+      <span>${tickBox(10)} 1. Empty</span>
+      <span>${tickBox(10)} 2. 1/4 Full</span>
+      <span>${tickBox(10)} 3. 1/2 Full</span>
+      <span>${tickBox(10)} 4. Full (Open)</span>
+      <span>${tickBox(10)} 5. Doors Shut</span>
+      <span>${tickBox(10)} 6. Seal Visible</span>
+    </div>
+
+    <!-- Final Container Loading Reconciliation Banner -->
+    <div style="background:${navy};color:#ffffff;padding:9px 13px;border-radius:5px;border-left:5px solid ${gold};display:flex;justify-content:space-between;align-items:center;gap:10px;page-break-inside:avoid;break-inside:avoid;">
+      <div>
+        <div style="font-size:6.8pt;letter-spacing:1.4px;color:${gold};font-weight:800;text-transform:uppercase;">Final Container Loading Reconciliation</div>
+        <div style="font-size:7.8pt;color:#e2e8f0;margin-top:2px;">
+          Order Qty: <strong>${totalOrderPcs.toLocaleString()} pcs</strong> &bull;
+          Packed Qty: <strong>${totalDispatchPcs.toLocaleString()} pcs</strong> &bull;
+          Total Bales: <strong>${totalOrderBales.toLocaleString()} bales</strong>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;font-size:7.9pt;font-weight:800;white-space:nowrap;">
+        <span>BALES LOADED: <span style="display:inline-block;width:38px;border-bottom:1.5px solid #ffffff;">&nbsp;</span></span>
+        <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.1);padding:3px 8px;border-radius:4px;border:1px solid ${gold};">
+          ALL BAGS IN CONT. ${tickBox(12)}
+        </span>
+      </div>
+    </div>
+
+    ${(dispatch.notes || order.notes) ? `
+      <div style="margin-top:7px;padding:6px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;font-size:7.4pt;color:#334155;">
+        ${dispatch.notes ? `<div><strong>Dispatch Notes:</strong> ${_esc(dispatch.notes)}</div>` : ''}
+        ${order.notes ? `<div><strong>Order Notes:</strong> ${_esc(order.notes)}</div>` : ''}
+      </div>
+    ` : ''}
+
+    <!-- 3-Tier Executive Sign-Off -->
+    <div class="signature-grid" style="margin-top:20px;grid-template-columns:repeat(3,1fr);page-break-inside:avoid;break-inside:avoid;">
+      <div class="signature-box">
+        <div class="signature-title">Warehouse Loader / Tally Clerk</div>
+        <div class="signature-sub">Name, Signature &amp; Date</div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-title">Quality &amp; Dispatch Supervisor</div>
+        <div class="signature-sub">Rags Heaven Dispatch Desk</div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-title">Container Seal / Carrier Receipt</div>
+        <div class="signature-sub">Seal Verified &amp; Stamp</div>
+      </div>
+    </div>
+  `;
+
+  const pagesHtml = pages.map((pageRows, pIdx) => {
+    const isFirst = pIdx === 0;
+    const isLast = pIdx === totalPages - 1;
+    const startOffset = pages.slice(0, pIdx).reduce((s, arr) => s + arr.length, 0);
+    const rowsHtml = pageRows.length
+      ? pageRows.map((it, rIdx) => renderRow(it, startOffset + rIdx)).join('')
+      : `<tr><td colspan="11" style="padding:18px;text-align:center;color:#64748b;font-size:8.5pt;">No articles found for this order.</td></tr>`;
+
+    const grandTotalRow = isLast ? `
+      <tr style="background:#f1f5f9;border-top:2px solid ${navy};border-bottom:2px solid ${navy};font-weight:900;font-size:7.8pt;color:${obsidian};">
+        <td colspan="2" style="padding:6px 6px;text-align:right;letter-spacing:0.3px;">GRAND TOTAL (${normalizedItems.length} ARTICLES):</td>
+        <td style="padding:6px 5px;text-align:right;white-space:nowrap;">${totalOrderPcs.toLocaleString()}</td>
+        <td style="padding:6px 5px;text-align:right;color:${emerald};white-space:nowrap;">${totalDispatchPcs.toLocaleString()}</td>
+        <td style="padding:6px 3px;text-align:center;color:#b45309;white-space:nowrap;">${totalDispatchPcs - totalOrderPcs > 0 ? '+' : ''}${(totalDispatchPcs - totalOrderPcs).toLocaleString()}</td>
+        <td style="padding:6px 4px;text-align:center;color:#92400e;white-space:nowrap;">${totalOrderBales.toLocaleString()}</td>
+        <td style="padding:6px 3px;text-align:center;font-family:monospace;font-size:6.8pt;color:${navy};white-space:nowrap;">${totalOrderBales > 0 ? '1-' + totalOrderBales : '-'}</td>
+        <td style="padding:6px 4px;text-align:right;color:#0369a1;white-space:nowrap;">${netWeightKg.toFixed(1)}</td>
+        <td style="padding:6px 3px;text-align:center;color:#64748b;font-size:7pt;border-left:1px dashed #cbd5e1;white-space:nowrap;">___/${totalOrderBales}</td>
+        <td style="padding:6px 3px;text-align:center;border-left:1px dashed #cbd5e1;">${tickBox(13)}</td>
+        <td style="padding:6px 4px;border-left:1px dashed #cbd5e1;"></td>
+      </tr>
+    ` : '';
+
+    return `
+      <div style="${!isFirst ? 'page-break-before:always;break-before:page;padding-top:4px;' : ''}">
+        ${isFirst ? fullHeader(pIdx + 1) : slimHeader(pIdx + 1)}
+        ${isFirst ? firstPageOverview : ''}
+        <table style="width:100%;border-collapse:collapse;margin-bottom:${isLast ? '9px' : '4px'};table-layout:auto;">
+          ${renderThead()}
+          <tbody>
+            ${rowsHtml}
+            ${grandTotalRow}
+          </tbody>
+        </table>
+        ${isLast ? closingBlock : `<div style="text-align:right;font-size:7pt;color:#64748b;font-weight:700;padding-top:4px;">Continued on Page ${pIdx + 2} of ${totalPages} &rarr;</div>`}
+      </div>
+    `;
+  }).join('');
+
+  return _docShell(`Dispatch PDF Sheet - ${order.order_no || docRef}`, pagesHtml, 'theme-supplier');
+}
+
+function buildOrderDispatchPdf(order, dispatch, items) {
+  dispatch = dispatch || {};
+  const normalizedItems = Array.isArray(dispatch.dispatched_items) && dispatch.dispatched_items.length
+    ? dispatch.dispatched_items.map(it => ({
+        item_name: it.item_name,
+        category: it.category,
+        req_pcs: it.pcs,
+        packed_pcs: it.pcs,
+        actual_weight_kg: it.weight_kg,
+        bales_count: it.bales
+      }))
+    : (items || []);
+  return buildOrderDispatchSheetPdf(order, normalizedItems, dispatch);
 }
 
 // ═══════════════════════════════════════════════════════════════════════

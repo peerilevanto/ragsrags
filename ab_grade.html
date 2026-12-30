@@ -7,6 +7,61 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <style>
+  .wh-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .wh-kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .wh-kpi-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .wh-kpi-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin-top: 2px;
+  }
+  .wh-kpi-val.gold { color: var(--gold-dark); }
+  .wh-kpi-val.indigo { color: #4f46e5; }
+  .wh-filter-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .wh-filter-tabs::-webkit-scrollbar { display: none; }
+  .wh-tab-btn {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .wh-tab-btn.active {
+    background: var(--burgundy);
+    color: #fff;
+    border-color: var(--burgundy);
+  }
   .qty-stepper-box {
     display: flex;
     align-items: center;
@@ -17,6 +72,54 @@
     padding: 8px 12px;
     margin: 10px 0 6px;
   }
+  .bell-summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin: 8px 0 6px;
+  }
+  .bell-summary-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #312e81;
+    flex-wrap: wrap;
+  }
+  .bell-pill {
+    background: #fff;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #4338ca;
+  }
+  .btn-make-bell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: none;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    transition: all 0.15s;
+  }
+  .btn-make-bell:hover { opacity: 0.94; transform: translateY(-1px); }
+  .btn-make-bell:active { transform: scale(0.96); }
   .stepper-btn {
     display: inline-flex;
     align-items: center;
@@ -41,11 +144,60 @@
   .stepper-btn:active {
     transform: scale(0.95);
   }
-  .stepper-btn.sub {
-    color: #be123c;
+  .stepper-btn.sub { color: #be123c; }
+  .stepper-btn.add { color: #059669; }
+  .bell-calc-box {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    color: #fff;
+    border: 1px solid #4338ca;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
-  .stepper-btn.add {
-    color: #059669;
+  .bell-calc-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #c7d2fe;
+  }
+  .bell-calc-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: #fde68a;
+  }
+  .bell-mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .bell-mode-card {
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #fff;
+    text-align: center;
+  }
+  .bell-mode-card.active {
+    border-color: #4f46e5;
+    background: #eef2ff;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+  }
+  .bell-mode-card .bm-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+  .bell-mode-card .bm-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
   }
 </style>
 </head>
@@ -67,10 +219,33 @@
         <div class="sec-title">Warehouse Inventory</div>
         <div style="font-size:12px;color:var(--muted);margin-top:2px" id="totalPcsSummary">Loading stock count...</div>
       </div>
-      <!-- Add Item is only shown for Admin and Super User -->
+      <!-- Add Item shown for Admin, Super User, Grader & Final Checker -->
       <button class="btn-add" id="addBtn" onclick="openModal()" style="display:none">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Item
       </button>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="wh-kpi-grid">
+      <div class="wh-kpi-card">
+        <div class="wh-kpi-label">Items</div>
+        <div class="wh-kpi-val" id="kpiItems">0</div>
+      </div>
+      <div class="wh-kpi-card">
+        <div class="wh-kpi-label">Total Pcs</div>
+        <div class="wh-kpi-val gold" id="kpiPcs">0</div>
+      </div>
+      <div class="wh-kpi-card">
+        <div class="wh-kpi-label">Total Bells</div>
+        <div class="wh-kpi-val indigo" id="kpiBells">0</div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="wh-filter-tabs">
+      <button type="button" class="wh-tab-btn active" onclick="setWhFilter('all', this)">All Items</button>
+      <button type="button" class="wh-tab-btn" onclick="setWhFilter('has_bells', this)">Has Bells</button>
+      <button type="button" class="wh-tab-btn" onclick="setWhFilter('low_stock', this)">Low Stock (&lt;50)</button>
     </div>
 
     <!-- Search & Filter -->
@@ -80,9 +255,7 @@
     </div>
 
     <!-- Helper Notice -->
-    <div id="roleInstructionNotice" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:11px;color:#1e40af;font-weight:600;">
-      <!-- Dynamic role guidance text -->
-    </div>
+    <div id="roleInstructionNotice" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:11px;color:#1e40af;font-weight:600;"></div>
 
     <div id="msg" style="text-align:center;padding:34px;color:var(--muted);font-size:13px">Loading Warehouse stock from Supabase...</div>
     <div class="item-list" id="list" style="display:none"></div>
@@ -92,30 +265,102 @@
 <!-- Bottom Navigation Bar -->
 <div id="appDoubleNav" class="double-nav-container"></div>
 
-<!-- Modal: Add / Edit Warehouse Item (Admin & Super User only) -->
+<!-- Modal: Add / Edit Warehouse Item -->
 <div class="modal-overlay" id="mo">
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="mt">Add Warehouse Item</div>
     <div class="field">
-      <label>Item Name</label>
+      <label>Item Name *</label>
       <input id="fn" placeholder="e.g. Ralph Lauren Oxford Shirts">
     </div>
-    <div class="field">
-      <label>Storage Location / Rack</label>
-      <input id="fl" placeholder="e.g. Rack A-01 or Bin 14">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label>Storage Location / Rack</label>
+        <input id="fl" placeholder="e.g. Rack A-01 or Bin 14">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <input id="fc" placeholder="e.g. Shirts, Workwear, Denim">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label>Total Pieces (Pcs)</label>
+        <input id="fp" type="number" placeholder="0" min="0">
+      </div>
+      <div class="field">
+        <label>Pcs per Bell (Custom)</label>
+        <input id="fpb" type="number" placeholder="e.g. 50" min="1">
+      </div>
     </div>
     <div class="field">
-      <label>Category</label>
-      <input id="fc" placeholder="e.g. Shirts, Workwear, Denim">
-    </div>
-    <div class="field">
-      <label>Total Pieces (Pcs)</label>
-      <input id="fp" type="number" placeholder="0" min="0">
+      <label>Current Bells Made</label>
+      <input id="fb" type="number" placeholder="0" min="0">
     </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeM()">Cancel</button>
       <button class="btn-save" onclick="save()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Make Bell / Send to Floor -->
+<div class="modal-overlay" id="bellMo">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔔 Make Bell &amp; Floor Transfer</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px" id="bellItemSubtitle">Prepare bells with this item's custom piece quantity.</div>
+
+    <div class="bell-mode-grid">
+      <div class="bell-mode-card active" id="bmWarehouse" onclick="setBellMode('warehouse')">
+        <div class="bm-title">📦 Make Bell (Warehouse)</div>
+        <div class="bm-sub">Record bell &amp; keep in warehouse</div>
+      </div>
+      <div class="bell-mode-card" id="bmFloor" onclick="setBellMode('floor')">
+        <div class="bm-title">🚚 Make &amp; Send to Floor</div>
+        <div class="bm-sub">Move ready stock to Customer Stock</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label>Pcs per Bell (Item Qty) *</label>
+        <input id="bPcsPerBell" type="number" min="1" value="50" oninput="updateBellCalc()">
+      </div>
+      <div class="field">
+        <label>Number of Bells *</label>
+        <input id="bNumBells" type="number" min="1" value="1" oninput="updateBellCalc()">
+      </div>
+    </div>
+
+    <div class="bell-calc-box">
+      <div>
+        <div class="bell-calc-label">Total Pieces in This Batch</div>
+        <div style="font-size:11px;color:#e0e7ff;margin-top:2px" id="bellCalcBreakdown">1 bell × 50 pcs</div>
+      </div>
+      <div class="bell-calc-val" id="bellCalcTotal">50 pcs</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label>Bell Weight (kg)</label>
+        <input id="bWeight" type="number" step="0.1" min="0" placeholder="e.g. 45">
+      </div>
+      <div class="field">
+        <label>Bell # / Tag</label>
+        <input id="bNo" placeholder="Auto if empty">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notes / Packing Remarks</label>
+      <input id="bNotes" placeholder="e.g. Pressed & strapped, ready for floor">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeBellModal()">Cancel</button>
+      <button class="btn-save" id="bellSaveBtn" style="background:linear-gradient(135deg,#4f46e5,#6366f1)" onclick="saveBellAction()">Save Bell</button>
     </div>
   </div>
 </div>
@@ -129,7 +374,52 @@ if (!requireAuth()) {
   throw new Error("Auth Required");
 }
 
-let all = [], eid = null;
+let all = [], eid = null, whFilter = 'all';
+let activeBellItemId = null, bellMode = 'warehouse';
+
+// Per-item bell metadata (stored locally so it works immediately with any Supabase schema)
+const BELL_META_KEY = 'rh_warehouse_bell_meta';
+
+function getBellMetaMap() {
+  try {
+    return JSON.parse(localStorage.getItem(BELL_META_KEY) || '{}') || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveBellMetaMap(map) {
+  try {
+    localStorage.setItem(BELL_META_KEY, JSON.stringify(map));
+  } catch (e) {}
+}
+
+function getItemBellMeta(item) {
+  const map = getBellMetaMap();
+  const byId = item && item.id ? map[String(item.id)] : null;
+  const byName = item && item.name ? map['name:' + String(item.name).toLowerCase().trim()] : null;
+  const m = byId || byName || {};
+  return {
+    pcs_per_bell: Math.max(1, parseInt(item.pcs_per_bell || m.pcs_per_bell) || 50),
+    bells_count: Math.max(0, parseInt(item.bells_count != null ? item.bells_count : m.bells_count) || 0)
+  };
+}
+
+function setItemBellMeta(item, pcsPerBell, bellsCount) {
+  const map = getBellMetaMap();
+  const clean = {
+    pcs_per_bell: Math.max(1, parseInt(pcsPerBell) || 50),
+    bells_count: Math.max(0, parseInt(bellsCount) || 0)
+  };
+  if (item && item.id) map[String(item.id)] = clean;
+  if (item && item.name) map['name:' + String(item.name).toLowerCase().trim()] = clean;
+  saveBellMetaMap(map);
+}
+
+function canAddWarehouseItem() {
+  const r = (getRole() || '').toLowerCase();
+  return ['admin', 'administrator', 'super_user', 'special', 'grader', 'checker'].includes(r);
+}
 
 function getCategoryColor(cat) {
   if (!cat) return 'chip';
@@ -138,6 +428,13 @@ function getCategoryColor(cat) {
   if (c.includes('denim') || c.includes('jean') || c.includes('pant')) return 'chip blue';
   if (c.includes('fleece') || c.includes('jacket') || c.includes('workwear')) return 'chip gold';
   return 'chip green';
+}
+
+function setWhFilter(filter, btn) {
+  whFilter = filter;
+  document.querySelectorAll('.wh-tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  render(document.getElementById('si').value || '');
 }
 
 async function init() {
@@ -149,20 +446,27 @@ async function init() {
 
   if (role === 'floor_helper') {
     notice.style.display = 'block';
-    notice.innerHTML = 'ðŸ‘· <strong>Floor Assistant Mode:</strong> Use the <strong>+</strong> and <strong>-</strong> quantity buttons below to record warehouse stock movements.';
+    notice.innerHTML = '👷 <strong>Floor Assistant Mode:</strong> Use <strong>+ / -</strong> to adjust pieces, or tap <strong>🔔 Make Bell</strong> to prepare bells and move stock to the floor.';
   } else if (role === 'grader') {
     notice.style.display = 'block';
-    notice.innerHTML = 'âœ‚ <strong>Grader Mode:</strong> Adjust stock counts when picking items, or tap <strong>Take to Grade</strong> to sort into categories.';
+    notice.innerHTML = '✂ <strong>Grader Mode:</strong> You can <strong>+ Add Items</strong>, adjust stock counts, create <strong>Bells</strong> (with custom pcs per bell), and take items to grade.';
+  } else if (role === 'checker') {
+    notice.style.display = 'block';
+    notice.innerHTML = '✅ <strong>Final Checker Mode:</strong> You can <strong>+ Add Items</strong>, verify stock counts, and make <strong>Bells</strong> to send ready goods to the floor.';
   }
 
-  // Only Administrator and Super User can add or delete full items
-  if (canEditEverything()) {
+  // Admin, Super User, Grader & Final Checker can add items to Warehouse Stock
+  if (canAddWarehouseItem()) {
     document.getElementById('addBtn').style.display = 'inline-flex';
   }
-  
+
   // Fetch from Supabase
-  all = await sbGet('ab_grade_items');
-  if (!all.length) {
+  try {
+    all = await sbGet('ab_grade_items');
+    if (!all || !all.length) {
+      all = getLocalTable('ab_grade_items');
+    }
+  } catch (e) {
     all = getLocalTable('ab_grade_items');
   }
 
@@ -173,23 +477,40 @@ async function init() {
 }
 
 function render(q) {
-  const d = all.filter(x => !q || ((x.name || '') + (x.location || '') + (x.category || '')).toLowerCase().includes(q.toLowerCase()));
+  const query = (q || '').toLowerCase().trim();
+  const d = all.filter(x => {
+    const matchesQ = !query || ((x.name || '') + ' ' + (x.location || '') + ' ' + (x.category || '')).toLowerCase().includes(query);
+    if (!matchesQ) return false;
+    const pcs = parseInt(x.pcs) || 0;
+    const meta = getItemBellMeta(x);
+    if (whFilter === 'has_bells') return meta.bells_count > 0;
+    if (whFilter === 'low_stock') return pcs < 50;
+    return true;
+  });
   const el = document.getElementById('list');
-  
+
   const totalPcs = all.reduce((sum, item) => sum + (parseInt(item.pcs) || 0), 0);
-  document.getElementById('totalPcsSummary').textContent = `${all.length} categories Â· ${totalPcs.toLocaleString()} total pieces in stock`;
+  const totalBells = all.reduce((sum, item) => sum + getItemBellMeta(item).bells_count, 0);
+
+  document.getElementById('kpiItems').textContent = all.length.toLocaleString();
+  document.getElementById('kpiPcs').textContent = totalPcs.toLocaleString();
+  document.getElementById('kpiBells').textContent = totalBells.toLocaleString();
+  document.getElementById('totalPcsSummary').textContent = `${all.length} categories · ${totalPcs.toLocaleString()} total pieces · ${totalBells.toLocaleString()} bells`;
 
   if (!d.length) {
     el.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>No Warehouse items found</div>';
     return;
   }
 
-  const role = getRole();
   const isSuperOrAdmin = canEditEverything();
+  const canEditItem = canAddWarehouseItem();
   const isGraderRole = isGrader();
 
   el.innerHTML = d.map(x => {
     const pcs = parseInt(x.pcs) || 0;
+    const meta = getItemBellMeta(x);
+    const possibleBells = meta.pcs_per_bell > 0 ? Math.floor(pcs / meta.pcs_per_bell) : 0;
+
     return `
     <div class="item-card">
       <div class="item-card-top">
@@ -211,7 +532,17 @@ function render(q) {
         </span>
       </div>
 
-      <!-- Quick Add & Subtract Quantity Stepper for Floor Helpers & Graders -->
+      <!-- Bells Strip (Custom Pcs per Bell per item) -->
+      <div class="bell-summary-strip">
+        <div class="bell-summary-info">
+          <span id="bells_val_${x.id}">🔔 ${meta.bells_count} bell${meta.bells_count === 1 ? '' : 's'}</span>
+          <span class="bell-pill">${meta.pcs_per_bell} pcs / bell</span>
+          ${possibleBells > 0 ? `<span style="font-size:10px;color:#059669;font-weight:800;">(${possibleBells} ready)</span>` : ''}
+        </div>
+        <button type="button" class="btn-make-bell" onclick="openBellModal('${x.id}')">🔔 Make Bell</button>
+      </div>
+
+      <!-- Quick Add & Subtract Quantity Stepper -->
       <div class="qty-stepper-box">
         <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Adjust Pcs:</span>
         <div style="display:flex;gap:4px;">
@@ -225,26 +556,27 @@ function render(q) {
       <div class="act-row">
         ${isGraderRole ? `
           <button class="btn-edit" style="background:var(--burgundy);color:#fff;" onclick="takeToGrade('${escapeHtml(x.name || '')}', ${pcs})">
-            âœ‚ Take to Grade
+            ✂ Take to Grade
+          </button>
+        ` : ''}
+
+        ${canEditItem ? `
+          <button class="btn-edit" onclick="openModal('${x.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Edit
           </button>
         ` : ''}
 
         ${isSuperOrAdmin ? `
-          <button class="btn-edit" onclick="openModal('${x.id}')">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Edit
-          </button>
           <button class="btn-del" onclick="del('${x.id}')">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Delete
           </button>
         ` : ''}
       </div>
-
     </div>
   `}).join('');
 }
 
-// â”€â”€ Quick Adjust Quantity Function â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-// Allows Graders and Floor Helpers to subtract & add quantities effortlessly
+// ── Quick Adjust Quantity Function ────────────────────────────────────
 async function quickAdjust(id, delta) {
   const item = all.find(x => x.id == id);
   if (!item) return;
@@ -253,14 +585,13 @@ async function quickAdjust(id, delta) {
   const newPcs = Math.max(0, currentPcs + delta);
   item.pcs = newPcs;
 
-  // Immediate UI update
   const el = document.getElementById('pcs_val_' + id);
   if (el) {
     el.innerHTML = `${newPcs.toLocaleString()} <span style="font-size:12px;font-weight:600;color:var(--muted)">pcs</span>`;
   }
 
-  // Update in Supabase
   await adjustStockQuantity(id, delta, item.name);
+  saveLocalTable('ab_grade_items', all);
   render(document.getElementById('si').value);
 }
 
@@ -270,14 +601,18 @@ function takeToGrade(itemName, pcs) {
   location.href = 'grading.html?action=log_batch';
 }
 
+// ── Add / Edit Warehouse Item Modal ───────────────────────────────────
 function openModal(id) {
   eid = id || null;
   const x = id ? all.find(a => a.id == id) : {};
+  const meta = id ? getItemBellMeta(x) : { pcs_per_bell: 50, bells_count: 0 };
   document.getElementById('mt').textContent = id ? 'Edit Warehouse Item' : 'Add Warehouse Item';
   document.getElementById('fn').value = x.name || '';
   document.getElementById('fl').value = x.location || '';
   document.getElementById('fc').value = x.category || '';
   document.getElementById('fp').value = x.pcs != null ? x.pcs : '';
+  document.getElementById('fpb').value = meta.pcs_per_bell || 50;
+  document.getElementById('fb').value = meta.bells_count || 0;
   document.getElementById('mo').classList.add('open');
 }
 
@@ -292,6 +627,8 @@ async function save() {
     showToast('Item name is required', true);
     return;
   }
+  const pcsPerBell = Math.max(1, parseInt(document.getElementById('fpb').value) || 50);
+  const bellsCount = Math.max(0, parseInt(document.getElementById('fb').value) || 0);
   const payload = {
     name,
     location: document.getElementById('fl').value.trim(),
@@ -303,31 +640,176 @@ async function save() {
   btn.textContent = 'Saving...';
   btn.disabled = true;
 
-  if (eid) {
-    await sbUpdate('ab_grade_items', eid, payload);
-  } else {
-    await sbInsert('ab_grade_items', payload);
+  try {
+    let savedItem = null;
+    if (eid) {
+      await sbUpdate('ab_grade_items', eid, payload);
+      const idx = all.findIndex(x => x.id == eid);
+      if (idx !== -1) {
+        all[idx] = Object.assign({}, all[idx], payload);
+        savedItem = all[idx];
+      }
+    } else {
+      const ins = await sbInsert('ab_grade_items', payload);
+      if (ins && ins[0]) {
+        savedItem = ins[0];
+        all.unshift(savedItem);
+      } else {
+        savedItem = Object.assign({ id: 'wh_' + Date.now() }, payload);
+        all.unshift(savedItem);
+      }
+    }
+    setItemBellMeta(savedItem || { id: eid, name }, pcsPerBell, bellsCount);
+    saveLocalTable('ab_grade_items', all);
+    showToast(eid ? 'Warehouse item updated!' : 'Warehouse item added!');
+  } catch (err) {
+    // Offline/local fallback
+    if (eid) {
+      const idx = all.findIndex(x => x.id == eid);
+      if (idx !== -1) all[idx] = Object.assign({}, all[idx], payload);
+      setItemBellMeta({ id: eid, name }, pcsPerBell, bellsCount);
+    } else {
+      const localItem = Object.assign({ id: 'wh_' + Date.now() }, payload);
+      all.unshift(localItem);
+      setItemBellMeta(localItem, pcsPerBell, bellsCount);
+    }
+    saveLocalTable('ab_grade_items', all);
+    showToast('Saved locally (sync pending)');
   }
 
   btn.textContent = 'Save Item';
   btn.disabled = false;
   closeM();
-
-  all = await sbGet('ab_grade_items');
   render(document.getElementById('si').value);
-  showToast(eid ? 'Warehouse item updated!' : 'Warehouse item added!');
+}
+
+// ── Make Bell & Transfer to Floor Modal ───────────────────────────────
+function openBellModal(id) {
+  const item = all.find(a => a.id == id);
+  if (!item) return;
+  activeBellItemId = id;
+  const meta = getItemBellMeta(item);
+
+  document.getElementById('bellItemSubtitle').textContent = `${item.name} — Current stock: ${(parseInt(item.pcs) || 0).toLocaleString()} pcs · ${meta.bells_count} bell(s) made`;
+  document.getElementById('bPcsPerBell').value = meta.pcs_per_bell;
+  document.getElementById('bNumBells').value = 1;
+  document.getElementById('bWeight').value = '';
+  document.getElementById('bNo').value = '';
+  document.getElementById('bNotes').value = '';
+  setBellMode('warehouse');
+  updateBellCalc();
+  document.getElementById('bellMo').classList.add('open');
+}
+
+function closeBellModal() {
+  document.getElementById('bellMo').classList.remove('open');
+  activeBellItemId = null;
+}
+
+function setBellMode(mode) {
+  bellMode = mode;
+  document.getElementById('bmWarehouse').classList.toggle('active', mode === 'warehouse');
+  document.getElementById('bmFloor').classList.toggle('active', mode === 'floor');
+  document.getElementById('bellSaveBtn').textContent = mode === 'floor' ? 'Make Bell & Send to Floor' : 'Save Bell';
+}
+
+function updateBellCalc() {
+  const pcsPerBell = Math.max(1, parseInt(document.getElementById('bPcsPerBell').value) || 1);
+  const numBells = Math.max(1, parseInt(document.getElementById('bNumBells').value) || 1);
+  const totalPcs = pcsPerBell * numBells;
+  document.getElementById('bellCalcBreakdown').textContent = `${numBells} bell${numBells === 1 ? '' : 's'} × ${pcsPerBell.toLocaleString()} pcs`;
+  document.getElementById('bellCalcTotal').textContent = `${totalPcs.toLocaleString()} pcs`;
+}
+
+async function saveBellAction() {
+  const item = all.find(a => a.id == activeBellItemId);
+  if (!item) return;
+
+  const pcsPerBell = Math.max(1, parseInt(document.getElementById('bPcsPerBell').value) || 50);
+  const numBells = Math.max(1, parseInt(document.getElementById('bNumBells').value) || 1);
+  const batchPcs = pcsPerBell * numBells;
+  const weightKg = parseFloat(document.getElementById('bWeight').value) || 0;
+  const bellNo = document.getElementById('bNo').value.trim() || ('BL-' + Date.now().toString().slice(-5));
+  const notes = document.getElementById('bNotes').value.trim();
+  const user = getCurrentUser() || {};
+
+  const btn = document.getElementById('bellSaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Processing...';
+
+  try {
+    const meta = getItemBellMeta(item);
+    const newBellsCount = meta.bells_count + numBells;
+    setItemBellMeta(item, pcsPerBell, newBellsCount);
+
+    // 1. Log in Bells Register table
+    const bellPayload = {
+      item_name: item.name,
+      bell_no: bellNo,
+      total_bells: numBells,
+      bell_weight: weightKg,
+      total_weight: weightKg * numBells,
+      weight_kg: weightKg,
+      items_count: batchPcs,
+      party_name: bellMode === 'floor' ? 'Sent to Floor (All Customers)' : 'Warehouse Stock',
+      notes: `${numBells} bell(s) × ${pcsPerBell} pcs = ${batchPcs} pcs. By ${user.name || 'Staff'}${notes ? ' | ' + notes : ''}`
+    };
+    try { await sbInsert('bells', bellPayload); } catch (e) {}
+
+    // 2. If sending to Floor (Customer Ready Stock): deduct from warehouse & add to customer_items
+    if (bellMode === 'floor') {
+      const currentPcs = parseInt(item.pcs) || 0;
+      const remainingPcs = Math.max(0, currentPcs - batchPcs);
+      item.pcs = remainingPcs;
+      try { await sbUpdate('ab_grade_items', item.id, { pcs: remainingPcs }); } catch (e) {}
+
+      const floorPayload = {
+        customer_name: 'All Customers',
+        name: item.name,
+        category: item.category || 'General',
+        qty: batchPcs,
+        rack: item.location || 'Floor Ready',
+        status: 'Ready',
+        notes: `From Warehouse Bell ${bellNo}: ${numBells} bell(s) × ${pcsPerBell} pcs${notes ? ' | ' + notes : ''}`
+      };
+      try {
+        await sbInsert('customer_items', floorPayload);
+      } catch (e) {
+        const localCust = getLocalTable('customer_items');
+        localCust.unshift(Object.assign({ id: 'ci_' + Date.now() }, floorPayload));
+        saveLocalTable('customer_items', localCust);
+      }
+      saveLocalTable('ab_grade_items', all);
+      showToast(`Sent ${numBells} bell(s) (${batchPcs.toLocaleString()} pcs) to Floor!`);
+    } else {
+      // Keep in warehouse: update bells metadata (and ensure stock tracks it)
+      saveLocalTable('ab_grade_items', all);
+      showToast(`Made ${numBells} bell(s) (${pcsPerBell} pcs each) for ${item.name}!`);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = bellMode === 'floor' ? 'Make Bell & Send to Floor' : 'Save Bell';
+    closeBellModal();
+    render(document.getElementById('si').value);
+  }
 }
 
 async function del(id) {
   if (!confirm('Are you sure you want to remove this Warehouse item?')) return;
-  await sbDelete('ab_grade_items', id);
-  all = await sbGet('ab_grade_items');
+  try {
+    await sbDelete('ab_grade_items', id);
+  } catch (e) {}
+  all = all.filter(x => x.id != id);
+  saveLocalTable('ab_grade_items', all);
   render(document.getElementById('si').value);
   showToast('Item deleted successfully');
 }
 
 document.getElementById('mo').addEventListener('click', e => {
   if (e.target === e.currentTarget) closeM();
+});
+document.getElementById('bellMo').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeBellModal();
 });
 
 init();

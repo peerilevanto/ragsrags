@@ -150,7 +150,7 @@
     <!-- Search Input -->
     <div class="search-wrap">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input id="si" type="text" placeholder="Search customer, item, rack, shelf..." oninput="filterData()">
+      <input id="si" type="text" placeholder="Search item, category, rack, shelf..." oninput="filterData()">
     </div>
 
     <div id="msg" style="text-align:center;padding:34px;color:var(--muted);font-size:13px">Loading customer items...</div>
@@ -166,12 +166,6 @@
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="mt">Add Customer Ready Stock</div>
-
-    <div class="field">
-      <label>Customer Name *</label>
-      <input id="cn" placeholder="e.g. Vintage Hub London, Manchester Retro Vault" list="custList" required>
-      <datalist id="custList"></datalist>
-    </div>
 
     <div class="field">
       <label>Item Name / Description *</label>
@@ -377,13 +371,15 @@ function render(items) {
     const isProg = x.status === 'In Progress';
     const statusClass = isReady ? 'chip green' : isProg ? 'chip amber' : 'chip';
     const qty = parseInt(x.qty) || 0;
+    const rawCust = (x.customer_name || '').trim();
+    const isAllCustomers = !rawCust || rawCust.toLowerCase() === 'all customers' || rawCust.toLowerCase() === 'general stock';
 
     return `
       <div class="item-card">
         <div class="item-card-top">
           <div>
-            <div style="font-size:11px;font-weight:700;color:var(--burgundy);letter-spacing:0.3px;margin-bottom:2px">
-              👤 ${escapeHtml(x.customer_name || 'Valued Customer')}
+            <div style="font-size:11px;font-weight:700;color:${isAllCustomers ? '#065f46' : 'var(--burgundy)'};letter-spacing:0.3px;margin-bottom:2px">
+              ${isAllCustomers ? '🌐 Ready for All Customers' : '👤 ' + escapeHtml(rawCust)}
             </div>
             <div class="item-name">${escapeHtml(x.name || 'Unnamed Item')}</div>
           </div>
@@ -453,7 +449,6 @@ async function adjustCustomerQty(itemId, delta) {
 function openAddModal() {
   eid = null;
   document.getElementById('mt').textContent = 'Add Customer Ready Stock';
-  document.getElementById('cn').value = '';
   document.getElementById('ci_name').value = '';
   document.getElementById('ci_cat').value = 'Workwear';
   document.getElementById('ci_qty').value = '';
@@ -468,7 +463,6 @@ function openEditModal(id) {
   const x = all.find(a => a.id == id);
   if (!x) return;
   document.getElementById('mt').textContent = 'Edit Customer Stock';
-  document.getElementById('cn').value = x.customer_name || '';
   document.getElementById('ci_name').value = x.name || '';
   document.getElementById('ci_cat').value = x.category || 'General';
   document.getElementById('ci_qty').value = x.qty != null ? x.qty : 0;
@@ -484,19 +478,15 @@ function closeM() {
 }
 
 async function save() {
-  const customer_name = document.getElementById('cn').value.trim();
   const name = document.getElementById('ci_name').value.trim();
-  if (!customer_name) {
-    showToast('Customer name is required', true);
-    return;
-  }
   if (!name) {
     showToast('Item description is required', true);
     return;
   }
 
+  const existing = eid ? all.find(x => x.id == eid) : null;
   const payload = {
-    customer_name,
+    customer_name: (existing && existing.customer_name) ? existing.customer_name : 'All Customers',
     name,
     category: document.getElementById('ci_cat').value.trim() || 'General',
     qty: parseInt(document.getElementById('ci_qty').value) || 0,

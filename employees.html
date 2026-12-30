@@ -420,6 +420,9 @@
         </div>
 
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-add" style="background:linear-gradient(135deg,#881337,#4c0519);font-size:11px;padding:6px 12px;" onclick="restartNewMonth()" title="Close this month, apply monthly loan deductions & start fresh next month">
+            🔄 Restart Month
+          </button>
           <button class="btn-add" style="background:#0f2744;font-size:11px;padding:6px 12px;" onclick="exportLuxurySalarySheetPdf()">
             💎 Luxury Salary Sheet (PDF)
           </button>
@@ -612,6 +615,31 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- Modal: Quick Set / Reset Employee Password (Super User only) -->
+<div class="modal-overlay" id="setPwdModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="setPwdTitle">Set Employee Password</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="setPwdSub">Set app login password for this employee.</div>
+    <input type="hidden" id="setPwdEmpId">
+    <div class="field">
+      <label>Username</label>
+      <input id="setPwdUsername" placeholder="e.g. adnan">
+    </div>
+    <div class="field">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <label style="margin:0;">New Password *</label>
+        <button type="button" class="chip" style="font-size:10px;padding:2px 7px;cursor:pointer;" onclick="generateQuickPassword()">Autogenerate</button>
+      </div>
+      <input id="setPwdValue" placeholder="Enter password">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeSetPwdModal()">Cancel</button>
+      <button type="button" class="btn-save" id="btnSaveQuickPwd" onclick="saveQuickPassword()">Save Password</button>
+    </div>
+  </div>
+</div>
+
 <script src="shared.js"></script>
 <script src="document_engine.js"></script>
 <script>
@@ -675,11 +703,12 @@ function getOperationalStaffList() {
 }
 
 async function loadCoreData() {
-  const [emps, atts, gradings, loans] = await Promise.all([
+  const [emps, atts, gradings, loans, cloudUsers] = await Promise.all([
     sbGet('employees'),
     sbGet('attendance_records'),
     sbGet('grading_records'),
-    sbGet('employee_loans').catch(() => [])
+    sbGet('employee_loans').catch(() => []),
+    sbGet('rh_users').catch(() => [])
   ]);
 
   allEmployees = (emps && emps.length) ? emps : DEFAULT_EMPLOYEES;
@@ -687,11 +716,44 @@ async function loadCoreData() {
   allGradingRecords = gradings || [];
   allLoans = Array.isArray(loans) && loans.length ? loans : getLocalTable('employee_loans');
 
+  // Sync cloud rh_users into local cache so all employee passwords show across every device
+  if (Array.isArray(cloudUsers) && cloudUsers.length) {
+    const localUsers = getUsers();
+    const mergedMap = new Map();
+    localUsers.forEach(u => {
+      if (u && u.username) mergedMap.set(u.username.trim().toLowerCase(), u);
+    });
+    cloudUsers.forEach(cu => {
+      if (cu && cu.username) {
+        const key = cu.username.trim().toLowerCase();
+        const prev = mergedMap.get(key) || {};
+        mergedMap.set(key, Object.assign({}, prev, cu));
+      }
+    });
+    saveUsers(Array.from(mergedMap.values()));
+  }
+
   updateKpis();
   renderTodayRoster();
   loadAttendanceForDate();
   renderMonthlySheet();
   renderEmployeeList('');
+}
+
+function findUserRecordForEmployee(emp) {
+  if (!emp) return {};
+  const users = getUsers();
+  const empUser = (emp.username || '').trim().toLowerCase();
+  const empName = (emp.name || '').trim().toLowerCase();
+  if (empUser) {
+    const byUsername = users.find(u => u && (u.username || '').trim().toLowerCase() === empUser);
+    if (byUsername) return byUsername;
+  }
+  if (empName) {
+    const byName = users.find(u => u && (u.name || '').trim().toLowerCase() === empName);
+    if (byName) return byName;
+  }
+  return {};
 }
 
 function updateKpis() {
@@ -1358,6 +1420,85 @@ function toggleEmpCreds(empId) {
   renderEmployeeList(document.getElementById('empSearchInput')?.value || '');
 }
 
+function openSetPasswordModal(empId) {
+  const emp = allEmployees.find(e => e.id === empId);
+  if (!emp) return;
+  const uRec = findUserRecordForEmployee(emp);
+  document.getElementById('setPwdEmpId').value = emp.id;
+  document.getElementById('setPwdTitle').textContent = uRec.password ? `Reset Password — ${emp.name}` : `Set Password — ${emp.name}`;
+  document.getElementById('setPwdSub').textContent = 'This updates the employee\'s app login in Supabase immediately.';
+  document.getElementById('setPwdUsername').value = emp.username || uRec.username || '';
+  document.getElementById('setPwdValue').value = uRec.password || '';
+  document.getElementById('setPwdModal').classList.add('open');
+}
+
+function closeSetPwdModal() {
+  document.getElementById('setPwdModal').classList.remove('open');
+}
+
+function generateQuickPassword() {
+  document.getElementById('setPwdValue').value = autogeneratePassword();
+}
+
+async function saveQuickPassword() {
+  const empId = document.getElementById('setPwdEmpId').value;
+  const username = document.getElementById('setPwdUsername').value.trim();
+  const password = document.getElementById('setPwdValue').value.trim();
+  const emp = allEmployees.find(e => e.id === empId);
+  if (!emp) return;
+  if (!username || !password) {
+    showToast('Username and password are required', true);
+    return;
+  }
+
+  const btn = document.getElementById('btnSaveQuickPwd');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  try {
+    if (emp.username !== username) {
+      emp.username = username;
+      try { await sbUpdate('employees', emp.id, { username }); } catch (err) {}
+    }
+
+    const users = getUsers();
+    const uIdx = users.findIndex(u =>
+      u && ((u.username || '').trim().toLowerCase() === username.toLowerCase() ||
+            (emp.username && (u.username || '').trim().toLowerCase() === emp.username.toLowerCase()))
+    );
+
+    if (uIdx !== -1) {
+      users[uIdx].username = username;
+      users[uIdx].password = password;
+      users[uIdx].name = emp.name;
+      users[uIdx].role = emp.role;
+      saveUsers(users);
+      try {
+        await sbUpdate('rh_users', users[uIdx].id, {
+          name: emp.name,
+          username,
+          password,
+          role: emp.role
+        });
+      } catch (err) {
+        try { await sbInsert('rh_users', users[uIdx]); } catch (e2) {}
+      }
+    } else {
+      await addUser({ name: emp.name, role: emp.role, username, password });
+    }
+
+    visibleCredsSet.add(emp.id);
+    closeSetPwdModal();
+    renderEmployeeList(document.getElementById('empSearchInput')?.value || '');
+    showToast(`Password saved for ${emp.name}!`);
+  } catch (err) {
+    showToast('Error saving password: ' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Password';
+  }
+}
+
 function renderEmployeeList(q) {
   const container = document.getElementById('employeesListContainer');
   if (!container) return;
@@ -1373,15 +1514,15 @@ function renderEmployeeList(q) {
     return;
   }
 
-  const users = getUsers();
   const isSuper = (getRole() === 'super_user' || getRole() === 'special');
 
   container.innerHTML = list.map(emp => {
     const eff = getEmpRealEfficiency(emp);
     const loan = getEmpLoanSummary(emp.id, emp.name);
-    const uRec = users.find(u => u.username && emp.username && u.username.toLowerCase() === emp.username.toLowerCase()) || {};
+    const uRec = findUserRecordForEmployee(emp);
     const showCred = visibleCredsSet.has(emp.id);
-    const pwdDisplay = showCred ? (uRec.password || '—') : '••••••••';
+    const hasPwd = Boolean(uRec.password && String(uRec.password).trim());
+    const pwdDisplay = showCred ? (hasPwd ? uRec.password : 'Not set') : '••••••••';
 
     return `
       <div class="item-card">
@@ -1403,6 +1544,7 @@ function renderEmployeeList(q) {
           <div style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="cred-box">👤 ${escapeHtml(emp.username || '—')} &nbsp;|&nbsp; 🔑 ${escapeHtml(pwdDisplay)}</span>
             <button type="button" class="btn-emp-sm" onclick="toggleEmpCreds('${emp.id}')">${showCred ? '🙈 Hide' : '👁 Show'}</button>
+            <button type="button" class="btn-emp-sm ${hasPwd ? '' : 'warn'}" onclick="openSetPasswordModal('${emp.id}')">${hasPwd ? '🔑 Reset' : '🔑 Set Password'}</button>
           </div>
           <div class="emp-actions-row">
             <button type="button" class="btn-emp-sm warn" onclick="openLoanModal('${emp.id}')">💵 Loan / Adv</button>
@@ -1433,8 +1575,7 @@ function openAddEmployeeModal() {
 function openEditEmployeeModal(empId) {
   const emp = allEmployees.find(e => e.id === empId);
   if (!emp) return;
-  const users = getUsers();
-  const uRec = users.find(u => u.username && emp.username && u.username.toLowerCase() === emp.username.toLowerCase()) || {};
+  const uRec = findUserRecordForEmployee(emp);
 
   document.getElementById('editEmpId').value = emp.id;
   document.getElementById('empModalTitle').textContent = `Edit Employee — ${emp.name}`;
@@ -1477,13 +1618,178 @@ function openLoanModal(empId) {
   document.getElementById('loanAmount').value = '';
   document.getElementById('loanMonthlyDed').value = '0';
   document.getElementById('loanNotes').value = '';
-  document.getElementById('loanHistoryBox').innerHTML = loan.recs.length
-    ? loan.recs.map(r => `<div style="font-size:11px;padding:5px 8px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;">
-        <span><strong>${escapeHtml(r.type.toUpperCase())}</strong> (${r.date}) ${r.notes ? '— ' + escapeHtml(r.notes) : ''}</span>
-        <strong style="color:${r.type === 'repayment' ? '#059669' : '#b91c1c'};">PKR ${(parseFloat(r.amount) || 0).toLocaleString()}</strong>
-      </div>`).join('')
-    : '<div style="font-size:11px;color:var(--muted);padding:6px;">No loan entries yet.</div>';
+  renderLoanHistoryBox(emp);
   document.getElementById('loanModal').classList.add('open');
+}
+
+function isLoanEntryPaid(rec, allEmpRecs) {
+  if (!rec || rec.type === 'repayment') return false;
+  const tag = `[SETTLED:${rec.id}]`;
+  return allEmpRecs.some(r => r.type === 'repayment' && typeof r.notes === 'string' && r.notes.includes(tag));
+}
+
+function renderLoanHistoryBox(emp) {
+  const loan = getEmpLoanSummary(emp.id, emp.name);
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+  document.getElementById('loanCurrentBal').textContent = `PKR ${loan.balance.toLocaleString()}`;
+  const box = document.getElementById('loanHistoryBox');
+  if (!loan.recs.length) {
+    box.innerHTML = '<div style="font-size:11px;color:var(--muted);padding:6px;">No loan entries yet.</div>';
+    return;
+  }
+  box.innerHTML = loan.recs.map(r => {
+    const isRepay = r.type === 'repayment';
+    const paid = !isRepay && isLoanEntryPaid(r, loan.recs);
+    const displayNote = (r.notes || '').replace(/\[SETTLED:[^\]]+\]\s*/g, '');
+    const amt = parseFloat(r.amount) || 0;
+    return `<div style="font-size:11px;padding:7px 8px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="min-width:0;flex:1;">
+          <div>
+            <strong>${escapeHtml((r.type || 'loan').toUpperCase())}</strong> (${escapeHtml(r.date || '-')})
+            ${paid ? '<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;margin-left:4px;">✓ PAID</span>' : ''}
+          </div>
+          ${displayNote ? `<div style="font-size:10px;color:#64748b;margin-top:1px;">${escapeHtml(displayNote)}</div>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <strong style="color:${isRepay ? '#059669' : (paid ? '#64748b' : '#b91c1c')};${paid ? 'text-decoration:line-through;' : ''}">PKR ${amt.toLocaleString()}</strong>
+          ${(isSuper && !isRepay && !paid && loan.balance > 0) ? `
+            <button type="button" onclick="markLoanEntryPaid('${escapeHtml(emp.id)}','${escapeHtml(r.id)}')" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;">✓ Mark Paid</button>
+          ` : ''}
+          ${isSuper ? `
+            <button type="button" onclick="deleteLoanEntry('${escapeHtml(emp.id)}','${escapeHtml(r.id)}')" title="Delete entry" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:800;cursor:pointer;">🗑</button>
+          ` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function markLoanEntryPaid(empId, loanId) {
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+  if (!isSuper) { showToast('Only Super User can mark loans paid', true); return; }
+  const emp = allEmployees.find(e => e.id === empId);
+  const rec = allLoans.find(l => l.id == loanId);
+  if (!emp || !rec) return;
+
+  const amt = parseFloat(rec.amount) || 0;
+  const label = (rec.type || 'loan').toUpperCase();
+  if (!confirm(`Mark this ${label} of PKR ${amt.toLocaleString()} (${rec.date}) as PAID for ${emp.name}?\n\nThis will record a full repayment and reduce their active loan balance.`)) return;
+
+  const user = getCurrentUser() || {};
+  const payload = {
+    employee_id: emp.id,
+    employee_name: emp.name,
+    type: 'repayment',
+    date: new Date().toISOString().slice(0, 10),
+    amount: amt,
+    monthly_deduction: 0,
+    notes: `[SETTLED:${rec.id}] Paid ${label} (${rec.date})${rec.notes ? ' — ' + rec.notes : ''}`,
+    created_by: user.name || 'Super User'
+  };
+
+  let saved = null;
+  try {
+    const r = await sbInsert('employee_loans', payload);
+    saved = Array.isArray(r) ? r[0] : r;
+  } catch (err) {}
+  if (!saved || !saved.id) saved = { ...payload, id: 'loan_' + Date.now(), created_at: new Date().toISOString() };
+  allLoans.unshift(saved);
+  saveLocalTable('employee_loans', allLoans);
+
+  renderLoanHistoryBox(emp);
+  renderMonthlySheet();
+  renderEmployeeList(document.getElementById('empSearchInput')?.value || '');
+  showToast(`Marked ${label} (PKR ${amt.toLocaleString()}) as PAID!`);
+}
+
+async function deleteLoanEntry(empId, loanId) {
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+  if (!isSuper) return;
+  const rec = allLoans.find(l => l.id == loanId);
+  if (!rec) return;
+  if (!confirm(`⚠️ Delete this ${(rec.type || 'loan').toUpperCase()} entry of PKR ${(parseFloat(rec.amount) || 0).toLocaleString()} (${rec.date})?\n\nThis action cannot be undone.`)) return;
+  try { await sbDelete('employee_loans', loanId); } catch (err) {}
+  allLoans = allLoans.filter(l => l.id != loanId);
+  saveLocalTable('employee_loans', allLoans);
+  const emp = allEmployees.find(e => e.id === empId);
+  if (emp) renderLoanHistoryBox(emp);
+  renderMonthlySheet();
+  renderEmployeeList(document.getElementById('empSearchInput')?.value || '');
+  showToast('Loan entry deleted');
+}
+
+async function restartNewMonth() {
+  const isSuper = (getRole() === 'super_user' || getRole() === 'special');
+  if (!isSuper) { showToast('Only Super User can restart a month', true); return; }
+
+  const mSel = document.getElementById('monthlyMonthSelect');
+  const ySel = document.getElementById('monthlyYearSelect');
+  const m = parseInt(mSel.value);
+  const y = parseInt(ySel.value);
+  const monthName = mSel.options[m].text;
+  const mPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+
+  const payroll = buildPayrollData(mPrefix);
+  const toDeduct = payroll.rows.filter(r => r.loanDeduction > 0);
+  const totalDed = toDeduct.reduce((s, r) => s + r.loanDeduction, 0);
+
+  const nextM = (m + 1) % 12;
+  const nextY = m === 11 ? y + 1 : y;
+  const nextMonthName = mSel.options[nextM].text;
+
+  const msg = `🔄 RESTART MONTH: Close ${monthName} ${y} & Start ${nextMonthName} ${nextY}?\n\n`
+    + `• Employees with monthly loan deduction: ${toDeduct.length}\n`
+    + `• Total loan deductions to settle: PKR ${totalDed.toLocaleString()}\n\n`
+    + `This will:\n`
+    + `1. Record each employee's monthly loan deduction as a Repayment (so their loan balance drops cleanly).\n`
+    + `2. Switch the payroll view to ${nextMonthName} ${nextY} for a fresh start.\n\n`
+    + `Proceed?`;
+  if (!confirm(msg)) return;
+
+  showLoader();
+  const user = getCurrentUser() || {};
+  const settleDate = new Date(y, m + 1, 0).toISOString().slice(0, 10);
+  let settledCount = 0;
+
+  for (const r of toDeduct) {
+    const marker = `[MONTH_SETTLE:${mPrefix}:${r.id}]`;
+    const alreadySettled = allLoans.some(l => l.type === 'repayment' && typeof l.notes === 'string' && l.notes.includes(marker));
+    if (alreadySettled) continue;
+
+    const payload = {
+      employee_id: r.id,
+      employee_name: r.name,
+      type: 'repayment',
+      date: settleDate,
+      amount: r.loanDeduction,
+      monthly_deduction: 0,
+      notes: `${marker} Monthly deduction settled for ${monthName} ${y}`,
+      created_by: user.name || 'Super User'
+    };
+    let saved = null;
+    try {
+      const ins = await sbInsert('employee_loans', payload);
+      saved = Array.isArray(ins) ? ins[0] : ins;
+    } catch (err) {}
+    if (!saved || !saved.id) saved = { ...payload, id: 'loan_' + Date.now() + '_' + settledCount, created_at: new Date().toISOString() };
+    allLoans.unshift(saved);
+    settledCount++;
+  }
+  saveLocalTable('employee_loans', allLoans);
+
+  // Move selector to next month
+  if (!Array.from(ySel.options).some(opt => parseInt(opt.value) === nextY)) {
+    const opt = document.createElement('option');
+    opt.value = nextY;
+    opt.textContent = nextY;
+    ySel.appendChild(opt);
+  }
+  mSel.value = nextM;
+  ySel.value = nextY;
+
+  renderMonthlySheet();
+  renderEmployeeList(document.getElementById('empSearchInput')?.value || '');
+  hideLoader();
+  showToast(`Closed ${monthName} ${y} (${settledCount} loan deduction${settledCount === 1 ? '' : 's'} settled). Now viewing ${nextMonthName} ${nextY}!`);
 }
 
 function closeLoanModal() {

@@ -2041,3 +2041,325 @@ body.nav-expanded-finance .page {
   color: var(--burgundy);
   letter-spacing: -0.5px;
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   SUPER USER LUXURY EXECUTIVE COMMAND DOCK (All 3 Bottom Decks)
+   Scoped strictly to .double-nav-container.luxury-su-nav
+   ═════════════════════════════════════════════════════════════════════ */
+.double-nav-container.luxury-su-nav {
+  background: linear-gradient(180deg, rgba(15, 13, 24, 0.96) 0%, rgba(10, 10, 18, 0.99) 100%);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-top: 1.5px solid rgba(212, 175, 55, 0.55);
+  border-left: 1px solid rgba(212, 175, 55, 0.2);
+  border-right: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  box-shadow:
+    0 -14px 40px rgba(0, 0, 0, 0.42),
+    0 -2px 16px rgba(212, 175, 55, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Luxury Fold Handles */
+.double-nav-container.luxury-su-nav .nav-fold-handle {
+  padding: 6px 14px;
+  gap: 8px;
+  letter-spacing: 0.9px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: all 0.2s ease;
+}
+
+.double-nav-container.luxury-su-nav .su-handle-finance {
+  background: linear-gradient(90deg, #071929 0%, #0c2d48 50%, #071929 100%);
+  color: #bae6fd;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+}
+.double-nav-container.luxury-su-nav .su-handle-finance:hover {
+  background: linear-gradient(90deg, #0c2d48 0%, #104065 50%, #0c2d48 100%);
+  color: #e0f2fe;
+}
+
+.double-nav-container.luxury-su-nav .su-handle-ops {
+  background: linear-gradient(90deg, #270713 0%, #4c0519 50%, #270713 100%);
+  color: #fde68a;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+}
+.double-nav-container.luxury-su-nav .su-handle-ops:hover {
+  background: linear-gradient(90deg, #3b0a1c 0%, #6b0f2a 50%, #3b0a1c 100%);
+  color: #fef3c7;
+}
+
+.double-nav-container.luxury-su-nav.folded .su-handle-ops {
+  background: linear-gradient(90deg, #1d060f 0%, #3f0a1b 50%, #1d060f 100%);
+}
+
+.su-deck-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.su-deck-dot.cyan {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+}
+.su-deck-dot.gold {
+  background: #f5c542;
+  box-shadow: 0 0 8px rgba(245, 197, 66, 0.9);
+}
+
+.su-handle-title {
+  font-weight: 800;
+  letter-spacing: 0.95px;
+  font-size: 9.5px;
+}
+
+.su-handle-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.su-handle-pill.cyan {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #7dd3fc;
+}
+.su-handle-pill.gold {
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  color: #fde68a;
+}
+
+/* Tier 3: Finance Deck (Sapphire Obsidian) */
+.double-nav-container.luxury-su-nav .nav-tier-finance {
+  height: 56px;
+  padding: 4px 8px;
+  gap: 6px;
+  align-items: center;
+  background: linear-gradient(180deg, #091d30 0%, #071322 100%);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+}
+.double-nav-container.luxury-su-nav .nav-tier-finance.finance-folded {
+  height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom: none !important;
+}
+.double-nav-container.luxury-su-nav .nav-tier-finance .nav-item {
+  height: 44px;
+  border-radius: 11px;
+  color: #93c5fd;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(56, 189, 248, 0.1);
+}
+.double-nav-container.luxury-su-nav .nav-tier-finance .nav-item:hover {
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+.double-nav-container.luxury-su-nav .nav-tier-finance .nav-item.active,
+.double-nav-container.luxury-su-nav .nav-tier-finance .nav-item.supplier-active,
+.double-nav-container.luxury-su-nav .nav-tier-finance .nav-item.buyer-active {
+  color: #e0f2fe;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28) 0%, rgba(2, 132, 199, 0.16) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.double-nav-container.luxury-su-nav .nav-tier-finance .nav-item.active svg {
+  stroke: #7dd3fc;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.65));
+}
+
+/* Tier 2: Operations Deck (Deep Velvet Burgundy) */
+.double-nav-container.luxury-su-nav .nav-tier-secondary {
+  height: 58px;
+  padding: 5px 6px;
+  gap: 4px;
+  align-items: center;
+  background: linear-gradient(180deg, #1d0914 0%, #140812 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+.double-nav-container.luxury-su-nav.folded .nav-tier-secondary {
+  height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom: none !important;
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item {
+  height: 46px;
+  border-radius: 10px;
+  color: #d6c5cc;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 4px 2px;
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item svg {
+  width: 18px;
+  height: 18px;
+  stroke: #d6c5cc;
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item span {
+  font-size: 9px !important;
+  font-weight: 700;
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item:hover {
+  color: #fef3c7;
+  background: rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 175, 55, 0.25);
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item:hover svg {
+  stroke: #fde68a;
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item.active {
+  color: #fef3c7 !important;
+  background: linear-gradient(135deg, rgba(136, 19, 55, 0.7) 0%, rgba(212, 175, 55, 0.22) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.58) !important;
+  box-shadow: 0 4px 14px rgba(136, 19, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.double-nav-container.luxury-su-nav .nav-tier-secondary .nav-item.active svg {
+  stroke: #fde68a !important;
+  filter: drop-shadow(0 0 6px rgba(245, 197, 66, 0.55));
+}
+
+/* Tier 1: Primary Executive Hub (Obsidian & Champagne Gold) */
+.double-nav-container.luxury-su-nav .nav-tier-primary {
+  height: 64px;
+  padding: 6px 8px 8px;
+  gap: 5px;
+  background: linear-gradient(180deg, #12101c 0%, #09080f 100%);
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item {
+  height: 48px;
+  border-radius: 12px;
+  color: #a1a1b5;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item svg {
+  width: 20px;
+  height: 20px;
+  stroke: #a1a1b5;
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item span {
+  font-size: 9.5px !important;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item:hover {
+  color: #fef3c7;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(212, 175, 55, 0.22);
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item:hover svg {
+  stroke: #fde68a;
+  transform: translateY(-1px);
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item.active {
+  color: #fde68a;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.24) 0%, rgba(136, 19, 55, 0.38) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.62);
+  box-shadow: 0 5px 16px rgba(212, 175, 55, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.double-nav-container.luxury-su-nav .nav-tier-primary .nav-item.active svg {
+  stroke: #fde68a;
+  stroke-width: 2.3;
+  filter: drop-shadow(0 0 6px rgba(245, 197, 66, 0.65));
+}
+
+/* Keep page content comfortably above the 3-tier luxury dock */
+body.nav-expanded.nav-finance-open .page {
+  padding-bottom: 245px !important;
+}
+body.nav-expanded .page {
+  padding-bottom: 185px !important;
+}
+body.nav-folded.nav-finance-open .page {
+  padding-bottom: 185px !important;
+}
+body.nav-folded .page {
+  padding-bottom: 120px !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════
+   ENHANCED LUXURY STAFF DOCK (Admin, Grader, Checker, Helper, etc.)
+   Scoped strictly to .double-nav-container.luxury-staff-nav
+   ═════════════════════════════════════════════════════════════════════ */
+.double-nav-container.luxury-staff-nav {
+  background: linear-gradient(180deg, rgba(6, 18, 36, 0.96) 0%, rgba(4, 12, 26, 0.99) 100%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-top: 1.5px solid rgba(125, 211, 252, 0.5);
+  border-left: 1px solid rgba(125, 211, 252, 0.18);
+  border-right: 1px solid rgba(125, 211, 252, 0.18);
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  box-shadow:
+    0 -12px 32px rgba(2, 132, 199, 0.25),
+    0 -2px 14px rgba(56, 189, 248, 0.14),
+    inset 0 1px 0 rgba(224, 242, 254, 0.14);
+}
+
+.double-nav-container.luxury-staff-nav .nav-tier-primary {
+  height: 64px !important;
+  padding: 6px 6px 8px;
+  gap: 3px;
+  align-items: center;
+}
+
+.double-nav-container.luxury-staff-nav .nav-item {
+  height: 48px;
+  border-radius: 12px;
+  color: #93b7d8;
+  border: 1px solid transparent;
+  padding: 4px 2px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.double-nav-container.luxury-staff-nav .nav-item svg {
+  width: 19px;
+  height: 19px;
+  stroke: #93b7d8;
+  transition: transform 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+}
+
+.double-nav-container.luxury-staff-nav .nav-item span {
+  font-size: 9px !important;
+  font-weight: 700;
+  letter-spacing: -0.15px;
+}
+
+.double-nav-container.luxury-staff-nav .nav-item:hover {
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(125, 211, 252, 0.25);
+}
+.double-nav-container.luxury-staff-nav .nav-item:hover svg {
+  stroke: #bae6fd;
+  transform: translateY(-1px);
+}
+
+.double-nav-container.luxury-staff-nav .nav-item.active {
+  color: #e0f2fe;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.42) 0%, rgba(2, 132, 199, 0.22) 100%);
+  border: 1px solid rgba(125, 211, 252, 0.62);
+  box-shadow: 0 5px 16px rgba(14, 165, 233, 0.3), inset 0 1px 0 rgba(224, 242, 254, 0.22);
+}
+.double-nav-container.luxury-staff-nav .nav-item.active svg {
+  stroke: #bae6fd;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+}
+
+body .page {
+  padding-bottom: 92px;
+}

@@ -282,9 +282,14 @@
           <div class="sec-title">Factory Quality & Audit</div>
           <div style="font-size:11px;color:var(--muted)">Comprehensive grader volume and checker approval logs</div>
         </div>
-        <button class="btn-add" style="background:#0f172a;font-size:11px;" onclick="exportAdminGradingCSV()">
-          Export Audit
-        </button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-add" style="background:#065f46;font-size:11px;" onclick="shareAdminCategoryReport()">
+            Share Report
+          </button>
+          <button class="btn-add" style="background:#0f172a;font-size:11px;" onclick="exportAdminGradingCSV()">
+            Export Audit
+          </button>
+        </div>
       </div>
 
       <!-- Admin Stat Grid -->
@@ -334,6 +339,36 @@
         <div id="adminCategoryDistribution">
           <!-- Rendered by JS -->
         </div>
+      </div>
+
+      <!-- Full Admin Item-by-Item Grader & Category Audit Log -->
+      <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;box-shadow:var(--shadow-sm);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:var(--text-main);">Item-by-Item Grader Audit Log</div>
+            <div style="font-size:10.5px;color:var(--muted);">See exactly which grader graded each item &amp; its category distribution</div>
+          </div>
+          <span id="adminAuditCount" class="chip burgundy" style="font-size:10px;">0 batches</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:12px;">
+          <input type="text" id="adminAuditSearch" placeholder="Search item, lot, grader..." oninput="renderAdminAuditLog()" style="height:34px;border:1px solid var(--border);border-radius:8px;padding:0 10px;font-size:11.5px;font-family:inherit;background:#f8fafc;">
+          <select id="adminAuditGrader" onchange="renderAdminAuditLog()" style="height:34px;border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:11.5px;font-family:inherit;background:#fff;font-weight:600;">
+            <option value="">All Graders</option>
+          </select>
+          <select id="adminAuditCategory" onchange="renderAdminAuditLog()" style="height:34px;border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:11.5px;font-family:inherit;background:#fff;font-weight:600;">
+            <option value="">All Categories</option>
+          </select>
+          <select id="adminAuditStatus" onchange="renderAdminAuditLog()" style="height:34px;border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:11.5px;font-family:inherit;background:#fff;font-weight:600;">
+            <option value="">All Statuses</option>
+            <option value="Pending Review">Pending Checker</option>
+            <option value="Approved">Approved</option>
+            <option value="Approved & Moved">Approved &amp; Moved</option>
+            <option value="Rejected">Re-grade</option>
+          </select>
+        </div>
+
+        <div id="adminAuditLogList" class="item-list"></div>
       </div>
 
     </div>
@@ -720,6 +755,7 @@ function renderGraderView() {
         ` : ''}
 
         <div class="act-row">
+          <button class="btn-edit" style="background:#ecfdf5;color:#065f46;border-color:#a7f3d0;" onclick="shareGradingBatch('${b.id}')">Share Categories</button>
           <button class="btn-edit" onclick="editBatch('${b.id}')">Edit</button>
           <button class="btn-del" onclick="deleteBatch('${b.id}')">Delete</button>
         </div>
@@ -1284,6 +1320,218 @@ function renderAdminView() {
       `;
     }).join('');
   }
+
+  // Populate Admin Audit filter dropdowns
+  const graderSel = document.getElementById('adminAuditGrader');
+  if (graderSel) {
+    const prevG = graderSel.value;
+    const graders = [...new Set(currentBatches.map(b => b.grader_name || 'General Grader'))].sort();
+    graderSel.innerHTML = '<option value="">All Graders</option>' + graders.map(g => `<option value="${escapeHtml(g)}" ${g === prevG ? 'selected' : ''}>${escapeHtml(g)}</option>`).join('');
+  }
+  const catSel = document.getElementById('adminAuditCategory');
+  if (catSel) {
+    const prevC = catSel.value;
+    const cats = [...new Set(cEntries.map(([n]) => n))].sort();
+    catSel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${escapeHtml(c)}" ${c === prevC ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+  }
+  renderAdminAuditLog();
+}
+
+const _CAT_HEX_MAP = {
+  green: '#059669',
+  blue: '#2563eb',
+  amber: '#d97706',
+  purple: '#7c3aed',
+  burgundy: '#881337',
+  red: '#e11d48'
+};
+
+function _getCatColorHex(catName, idx) {
+  const found = (typeof currentCategories !== 'undefined' && Array.isArray(currentCategories))
+    ? currentCategories.find(c => (c.name || '').toLowerCase() === (catName || '').toLowerCase())
+    : null;
+  if (found && _CAT_HEX_MAP[found.color]) return _CAT_HEX_MAP[found.color];
+  const palette = ['#059669', '#2563eb', '#d97706', '#7c3aed', '#881337', '#e11d48'];
+  return palette[idx % palette.length];
+}
+
+function _getFilteredAdminBatches() {
+  const q = (document.getElementById('adminAuditSearch')?.value || '').trim().toLowerCase();
+  const gFilter = document.getElementById('adminAuditGrader')?.value || '';
+  const cFilter = document.getElementById('adminAuditCategory')?.value || '';
+  const sFilter = document.getElementById('adminAuditStatus')?.value || '';
+
+  return currentBatches.filter(b => {
+    const grader = b.grader_name || 'General Grader';
+    const status = b.status || 'Pending Review';
+    const bk = Array.isArray(b.categories_breakdown) ? b.categories_breakdown : [];
+    const catNames = bk.map(c => c.name || '').join(' ').toLowerCase();
+    const matchText = !q
+      || (b.item_name || '').toLowerCase().includes(q)
+      || (b.lot_no || '').toLowerCase().includes(q)
+      || grader.toLowerCase().includes(q)
+      || catNames.includes(q);
+    const matchGrader = !gFilter || grader === gFilter;
+    const matchCat = !cFilter || bk.some(c => c.name === cFilter && (parseInt(c.pcs, 10) || 0) > 0);
+    const matchStatus = !sFilter || status === sFilter;
+    return matchText && matchGrader && matchCat && matchStatus;
+  });
+}
+
+function renderAdminAuditLog() {
+  const listEl = document.getElementById('adminAuditLogList');
+  if (!listEl) return;
+  const rows = _getFilteredAdminBatches();
+  const totalFilteredPcs = rows.reduce((s, b) => s + (parseInt(b.total_pcs, 10) || 0), 0);
+  const cntEl = document.getElementById('adminAuditCount');
+  if (cntEl) cntEl.textContent = `${rows.length} batches • ${totalFilteredPcs.toLocaleString()} pcs`;
+
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="empty">No graded items match your selected filters.</div>';
+    return;
+  }
+
+  listEl.innerHTML = rows.map(b => {
+    const isApproved = b.status === 'Approved';
+    const isMoved = b.status === 'Approved & Moved';
+    const isRejected = b.status === 'Rejected';
+    const chipClass = isMoved ? 'green' : (isApproved ? 'blue' : (isRejected ? 'red' : 'gold'));
+    const statusLabel = isMoved ? 'Moved' : (isApproved ? 'Approved' : (isRejected ? 'Re-grade' : 'Pending'));
+    const total = parseInt(b.total_pcs, 10) || 0;
+    const bk = (Array.isArray(b.categories_breakdown) ? b.categories_breakdown : []).filter(c => (parseInt(c.pcs, 10) || 0) > 0);
+    const dateStr = (b.created_at || b.date || '').slice(0, 10);
+
+    const barSegs = bk.map((c, idx) => {
+      const pct = total > 0 ? ((parseInt(c.pcs, 10) || 0) / total) * 100 : 0;
+      return `<div style="width:${pct}%;background:${_getCatColorHex(c.name, idx)};height:100%;" title="${escapeHtml(c.name)}: ${c.pcs} pcs"></div>`;
+    }).join('');
+
+    const pills = bk.length ? bk.map((c, idx) => {
+      const pcs = parseInt(c.pcs, 10) || 0;
+      const pct = total > 0 ? Math.round((pcs / total) * 100) : 0;
+      const col = _getCatColorHex(c.name, idx);
+      return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2.5px 8px;border-radius:99px;background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a;">
+        <span style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block;"></span>
+        ${escapeHtml(c.name)}: <strong>${pcs.toLocaleString()}</strong> <span style="color:#64748b;">(${pct}%)</span>
+      </span>`;
+    }).join('') : '<span style="font-size:10.5px;color:var(--muted);">No category breakdown</span>';
+
+    return `
+      <div class="item-card" style="border-left:4px solid var(--burgundy);">
+        <div class="item-card-top">
+          <div>
+            <div class="item-name">${escapeHtml(b.item_name)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+              👤 Grader: <strong style="color:#0f172a;">${escapeHtml(b.grader_name || 'General Grader')}</strong>
+              &bull; Lot: <strong>${escapeHtml(b.lot_no || 'Standard')}</strong>
+              ${dateStr ? ` &bull; 📅 ${escapeHtml(dateStr)}` : ''}
+            </div>
+          </div>
+          <span class="chip ${chipClass}">${statusLabel}${typeof b.accuracy_percent === 'number' ? ' • ' + b.accuracy_percent + '%' : ''}</span>
+        </div>
+
+        <div style="height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden;display:flex;margin:8px 0 6px;">${barSegs}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${pills}</div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:11px;">
+          <div>
+            <strong style="color:var(--burgundy);font-size:12.5px;">${total.toLocaleString()} pcs</strong>
+            ${b.checker_name ? `<span style="color:var(--muted);"> &bull; QA: <strong>${escapeHtml(b.checker_name)}</strong></span>` : ''}
+            ${b.movement_status ? `<span style="color:#059669;font-weight:700;"> &bull; ${escapeHtml(b.movement_status)}</span>` : ''}
+          </div>
+          <button type="button" class="btn-edit" style="background:#ecfdf5;color:#065f46;border-color:#a7f3d0;padding:4px 10px;font-size:10.5px;" onclick="shareGradingBatch('${b.id}')">📤 Share Categories</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function _shareTextOrCopy(title, text) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Copied to clipboard — ready to paste in WhatsApp!');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('Copied to clipboard — ready to paste in WhatsApp!');
+  }
+}
+
+function shareGradingBatch(batchId) {
+  const b = currentBatches.find(x => String(x.id) === String(batchId));
+  if (!b) return;
+  const total = parseInt(b.total_pcs, 10) || 0;
+  const bk = (Array.isArray(b.categories_breakdown) ? b.categories_breakdown : []).filter(c => (parseInt(c.pcs, 10) || 0) > 0);
+  const lines = [
+    `*RAGS HEAVEN — GRADING REPORT*`,
+    `📦 Item: ${b.item_name}`,
+    `🏷️ Lot: ${b.lot_no || 'Standard'}`,
+    `👤 Grader: ${b.grader_name || 'General Grader'}`,
+    `🔢 Total Qty: ${total.toLocaleString()} pcs`,
+    `📊 Status: ${b.status || 'Pending Review'}${typeof b.accuracy_percent === 'number' ? ' (' + b.accuracy_percent + '% QA)' : ''}`,
+    ``,
+    `*Category Distribution:*`
+  ];
+  if (bk.length) {
+    bk.forEach(c => {
+      const pcs = parseInt(c.pcs, 10) || 0;
+      const pct = total > 0 ? Math.round((pcs / total) * 100) : 0;
+      lines.push(`• ${c.name}: ${pcs.toLocaleString()} pcs (${pct}%)`);
+    });
+  } else {
+    lines.push(`• No category breakdown logged`);
+  }
+  if (b.checker_notes) lines.push(``, `📝 QA Note: ${b.checker_notes}`);
+  _shareTextOrCopy(`Grading - ${b.item_name}`, lines.join('\n'));
+}
+
+function shareAdminCategoryReport() {
+  const rows = _getFilteredAdminBatches();
+  if (!rows.length) { showToast('No batches to share', true); return; }
+  const totalPcs = rows.reduce((s, b) => s + (parseInt(b.total_pcs, 10) || 0), 0);
+  const catTotals = {};
+  rows.forEach(b => {
+    const bk = Array.isArray(b.categories_breakdown) ? b.categories_breakdown : [];
+    bk.forEach(c => {
+      const pcs = parseInt(c.pcs, 10) || 0;
+      if (pcs > 0) catTotals[c.name] = (catTotals[c.name] || 0) + pcs;
+    });
+  });
+
+  const lines = [
+    `*RAGS HEAVEN — GRADING AUDIT SUMMARY*`,
+    `📅 Date: ${new Date().toLocaleDateString('en-GB')}`,
+    `📦 Batches: ${rows.length} | Total: ${totalPcs.toLocaleString()} pcs`,
+    ``,
+    `*Overall Category Totals:*`,
+    ...Object.entries(catTotals).map(([name, pcs]) => {
+      const pct = totalPcs > 0 ? Math.round((pcs / totalPcs) * 100) : 0;
+      return `• ${name}: ${pcs.toLocaleString()} pcs (${pct}%)`;
+    }),
+    ``,
+    `*Item-by-Item Breakdown:*`
+  ];
+  rows.slice(0, 40).forEach((b, i) => {
+    const bk = (Array.isArray(b.categories_breakdown) ? b.categories_breakdown : [])
+      .filter(c => (parseInt(c.pcs, 10) || 0) > 0)
+      .map(c => `${c.name}: ${c.pcs}`)
+      .join(', ');
+    lines.push(`${i + 1}. ${b.item_name} — ${b.total_pcs} pcs [${b.grader_name || 'Grader'}]${bk ? ' → ' + bk : ''}`);
+  });
+  if (rows.length > 40) lines.push(`...and ${rows.length - 40} more batches.`);
+  _shareTextOrCopy('Grading Category Report', lines.join('\n'));
 }
 
 function openAddCategoryModal() {
@@ -1362,9 +1610,13 @@ function closeEODModal() {
 }
 
 function exportAdminGradingCSV() {
-  let csv = 'ID,Item Name,Lot No,Total Pcs,Grader,Status,Auditor,Sample,Errors,Accuracy,Movement\n';
-  currentBatches.forEach(b => {
-    csv += `"${b.id}","${b.item_name}","${b.lot_no || ''}",${b.total_pcs},"${b.grader_name}","${b.status}","${b.checker_name || ''}",${b.inspected_pcs || 0},${b.errors_pcs || 0},${b.accuracy_percent || 100}%,"${b.movement_status || ''}"\n`;
+  let csv = 'ID,Item Name,Lot No,Total Pcs,Grader,Categories Breakdown,Status,Auditor,Sample,Errors,Accuracy,Movement\n';
+  _getFilteredAdminBatches().forEach(b => {
+    const bk = (Array.isArray(b.categories_breakdown) ? b.categories_breakdown : [])
+      .filter(c => (parseInt(c.pcs, 10) || 0) > 0)
+      .map(c => `${c.name}: ${c.pcs}`)
+      .join(' | ');
+    csv += `"${b.id}","${(b.item_name || '').replace(/"/g, '""')}","${b.lot_no || ''}",${b.total_pcs},"${b.grader_name || ''}","${bk}","${b.status || ''}","${b.checker_name || ''}",${b.inspected_pcs || 0},${b.errors_pcs || 0},${b.accuracy_percent || 100}%,"${b.movement_status || ''}"\n`;
   });
   const blob = new Blob([csv], { type: 'text/csv' });
   const a = document.createElement('a');
